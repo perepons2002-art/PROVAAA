@@ -1,0 +1,9 @@
+SECCIÓ;CONCEPTE;VALOR;UNITATS;FONT DOCUMENTAL
+1. Dades d'entrada;Potència inicial (Pant);20.00;kW;cas4-ter030-referencia.md
+1. Dades d'entrada;Potència final (Ppos);10.00;kW;cas4-ter030-referencia.md
+2. Coeficients MITECO;Hores anuals funcionament (t);5000;h/any;cas4-ter030-referencia.md (TER030)
+3. Resultats;Reducció de potència (Delta P);10.00;kW;Calculat (20.00 - 10.00)
+3. Resultats;Estalvi energètic anual;50000.00;kWh/any;Calculat (10.00 * 5000)
+3. Resultats;Estalvi energètic anual;50.00;MWh/any;Calculat (50000 / 1000)
+4. Valoració econòmica;Preu orientatiu CAE;110.00;EUR/MWh;cas4-ter030-referencia.md
+4. Valoració econòmica;Valoració bruta estimada;5500.00;EUR;Calculat (50.00 * 110.00)

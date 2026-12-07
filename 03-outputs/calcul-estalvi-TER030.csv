@@ -1,0 +1,12 @@
+SECCIÓ;CONCEPTE;VALOR;UNITATS;FONT DOCUMENTAL
+1. Dades d'entrada;Nombre de lluminàries;1250;u;inventari_inicial.xlsx / factura_instaladora.pdf, pàg. 2
+1. Dades d'entrada;Potència unitària inicial;60.0;W;inventari_inicial.xlsx, full 1
+1. Dades d'entrada;Potència unitària final;18.0;W;datasheet_EcoLed_Pro_18W.pdf, pàg. 1
+2. Coeficients MITECO;Hores anuals funcionament (simulat TER030);4000;h/any;Ficha TER030_Anexo II.pdf
+3. Resultats;Potència total inicial (Pi);75.00;kW;Calculat
+3. Resultats;Potència total final (Pf);22.50;kW;Calculat
+3. Resultats;Reducció de potència (Delta P);52.50;kW;Calculat
+3. Resultats;Estalvi energètic anual;210000.00;kWh/any;Calculat
+3. Resultats;Estalvi energètic anual;210.00;MWh/any;Calculat
+4. Valoració econòmica;Preu orientatiu CAE;115.00;EUR/MWh;Referència mercat
+4. Valoració econòmica;Valoració total estimada;24150.00;EUR;Calculat

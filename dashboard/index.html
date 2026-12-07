@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oficina Tècnica — Dashboard CAEs & Enginyeria</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; color: #1f2937; }
+    header { background: #0f172a; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
+    th { background: #f9fafb; }
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    .go { background: #dcfce7; color: #166534; }
+    .warn { background: #fef9c3; color: #854d0e; }
+    button { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    button:hover { background: #1d4ed8; }
+    input { padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; margin-right: 8px; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>Oficina Tècnica</strong> · Gestió d'Expedients (CAEs / FV Autoconsum)</div>
+    <div id="user-info"></div>
+  </header>
+
+  <div class="container">
+    <div id="login-box" class="card">
+      <h2>Accés Administradors</h2>
+      <p>Prototip local (usuari: <code>aroa</code> o <code>soci</code>, contrasenya: <code>1234</code>)</p>
+      <input id="u" placeholder="Usuari" value="aroa" />
+      <input id="p" type="password" placeholder="Contrasenya" value="1234" />
+      <button onclick="login()">Entrar</button>
+    </div>
+
+    <div id="app-box" class="hidden">
+      <div class="card">
+        <h2>Expedients Actius</h2>
+        <table>
+          <thead>
+            <tr><th>Expedient</th><th>Línia</th><th>Fitxa</th><th>Fase actual</th><th>Semàfor</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Hotel Costa Brava (1.250 downlights)</td>
+              <td>CAEs</td>
+              <td>TER030</td>
+              <td>Fase 6 — Auditoria ENAC</td>
+              <td><span class="badge go">APTE (Simulació)</span></td>
+            </tr>
+            <tr>
+              <td>Cas 4 Referència (20 kW → 10 kW)</td>
+              <td>CAEs</td>
+              <td>TER030</td>
+              <td>Fase 6 — Auditoria ENAC</td>
+              <td><span class="badge warn">Falten docs físics</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Calculadora Ràpida de Pre-viabilitat (Fase 1)</h2>
+        <input id="kwh" type="number" value="50000" placeholder="Estalvi kWh/any" />
+        <input id="preu" type="number" value="110" placeholder="Preu EUR/MWh" />
+        <button onclick="calcPre()">Calcular Rendibilitat</button>
+        <pre id="pre-res">Prem "Calcular Rendibilitat" per executar scripts/previabilitat_cae.py...</pre>
+      </div>
+
+      <div class="card">
+        <h2>Entregables Generats (<code>03-outputs/</code>)</h2>
+        <ul id="outputs-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function login() {
+      const u = document.getElementById('u').value.trim();
+      if (!u) return;
+      document.getElementById('login-box').classList.add('hidden');
+      document.getElementById('app-box').classList.remove('hidden');
+      document.getElementById('user-info').textContent = 'Connectat: ' + u;
+      loadOutputs();
+    }
+
+    async function calcPre() {
+      const kwh = document.getElementById('kwh').value;
+      const preu = document.getElementById('preu').value;
+      const r = await fetch(`/api/previabilitat?kwh=${kwh}&preu=${preu}`);
+      const d = await r.json();
+      document.getElementById('pre-res').textContent = d.output;
+    }
+
+    async function loadOutputs() {
+      const r = await fetch('/api/outputs');
+      const d = await r.json();
+      const ul = document.getElementById('outputs-list');
+      ul.innerHTML = d.files.map(f => `<li><a href="/outputs/${encodeURIComponent(f)}">${f}</a></li>`).join('');
+    }
+  </script>
+</body>
+</html>
