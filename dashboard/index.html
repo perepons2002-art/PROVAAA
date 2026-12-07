@@ -52,11 +52,8 @@
     <div class="brand">Oficina <span>Tècnica</span></div>
     <div class="menu-title">Principal</div>
     <button class="nav-btn active" onclick="showView('v-tauler', this)">📊 Tauler d'Expedients</button>
-    <div class="menu-title">Línies de Producció</div>
-    <button class="nav-btn" onclick="openLine('CAEs', this)">⚡ Línia CAEs (MITECO)</button>
-    <button class="nav-btn nav-sub" onclick="openLine('FV', this)">☀️ Legalització FV</button>
     <div class="menu-title">Eines Ràpides</div>
-    <button class="nav-btn" onclick="showView('v-calc', this)">🧮 Pre-viabilitat (Fase 1)</button>
+    <button class="nav-btn" onclick="showView('v-calc', this)">🧮 Pre-viabilitat CAEs (Fase 1)</button>
     <button class="nav-btn" onclick="showView('v-word', this)">📄 Generador Memòria Word</button>
     <button class="nav-btn" onclick="showView('v-outputs', this)">📁 Entregables (03-outputs)</button>
   </aside>
@@ -134,12 +131,17 @@
 
       <section id="v-calc" class="view hidden">
         <div class="card">
-          <h3>Calculadora de Pre-viabilitat (Fase 1)</h3>
-          <p style="color:#475569;font-size:14px;">Avalua en segons si l'expedient és rendible abans de demanar documentació.</p>
-          <input id="kwh" type="number" value="50000" placeholder="Estalvi kWh/any" />
-          <input id="preu" type="number" value="110" placeholder="Preu EUR/MWh" />
-          <button class="btn" onclick="calcPre()">Calcular Rendibilitat</button>
-          <pre id="pre-res">Prem "Calcular Rendibilitat"...</pre>
+          <h3>Calculadora de Pre-viabilitat CAEs (Fase 1)</h3>
+          <p style="color:#475569;font-size:14px;">Avalua si una actuació de <strong>Certificats d'Estalvi Energètic (CAE)</strong> és rendible abans d'iniciar l'expedient.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px;">
+            <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Estalvi estimat (kWh/any)</label><input id="kwh" type="number" value="50000" style="width:100%" /></div>
+            <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Preu mercat CAE (€/MWh)</label><input id="preu" type="number" value="115" style="width:100%" /></div>
+            <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Cost Enginyeria (€)</label><input id="eng" type="number" value="1200" style="width:100%" /></div>
+            <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Cost Verificador ENAC (€)</label><input id="enac" type="number" value="1500" style="width:100%" /></div>
+            <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Comissió Subjecte Delegat (%)</label><input id="delegat" type="number" value="15" style="width:100%" /></div>
+          </div>
+          <button class="btn" onclick="calcPre()">Calcular Rendibilitat CAE</button>
+          <pre id="pre-res">Prem "Calcular Rendibilitat CAE"...</pre>
         </div>
       </section>
 
@@ -339,8 +341,18 @@
       const d = await r.json();
       const ul = document.getElementById('stage-files-list');
       ul.innerHTML = d.files.length
-        ? d.files.map(f => `<li>📄 ${f}</li>`).join('')
+        ? d.files.map(f => `<li style="margin-bottom:4px;">📄 ${f} <button class="btn btn-sec" style="padding:2px 8px;font-size:11px;margin-left:6px;" onclick="deleteStageFile('${f.replace(/'/g, "\\'")}')">🗑️ Eliminar</button></li>`).join('')
         : '<li style="color:#94a3b8;list-style:none;">Cap document pujat encara en aquesta etapa.</li>';
+    }
+
+    async function deleteStageFile(filename) {
+      const expId = activeExp ? activeExp.id : currentLine;
+      await fetch('/api/files/delete', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ expedient: expId, stage: currentStage, filename })
+      });
+      loadStageFiles();
     }
 
     async function uploadFile() {
@@ -395,7 +407,14 @@
     }
 
     async function calcPre() {
-      const r = await fetch(`/api/previabilitat?kwh=${document.getElementById('kwh').value}&preu=${document.getElementById('preu').value}`);
+      const q = new URLSearchParams({
+        kwh: document.getElementById('kwh').value,
+        preu: document.getElementById('preu').value,
+        eng: document.getElementById('eng').value,
+        enac: document.getElementById('enac').value,
+        delegat: document.getElementById('delegat').value
+      });
+      const r = await fetch(`/api/previabilitat?${q.toString()}`);
       const d = await r.json();
       document.getElementById('pre-res').textContent = d.output;
     }

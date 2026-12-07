@@ -55,8 +55,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             qs = urllib.parse.parse_qs(parsed.query)
             kwh = qs.get("kwh", ["50000"])[0]
             preu = qs.get("preu", ["115"])[0]
+            eng = qs.get("eng", ["1200"])[0]
+            enac = qs.get("enac", ["1500"])[0]
+            delegat = qs.get("delegat", ["15"])[0]
             res = subprocess.run(
-                [sys.executable, str(ROOT / "scripts" / "previabilitat_cae.py"), "--kwh", kwh, "--preu", preu],
+                [sys.executable, str(ROOT / "scripts" / "previabilitat_cae.py"), "--kwh", kwh, "--preu", preu, "--eng", eng, "--enac", enac, "--delegat", delegat],
                 capture_output=True,
                 text=True,
             )
@@ -132,6 +135,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     self._send_json({"ok": True, "expedient": e})
                     return
             self._send_json({"ok": False, "error": "Expedient no trobat"})
+            return
+
+        if parsed.path == "/api/files/delete":
+            exp_id = str(data.get("expedient", "general"))
+            stage = str(data.get("stage", "0"))
+            filename = Path(data.get("filename", "")).name
+            target = INPUTS_DIR / f"exp_{exp_id}" / f"etapa_{stage}" / filename
+            if target.exists() and target.is_file():
+                target.unlink()
+                self._send_json({"ok": True})
+            else:
+                self._send_json({"ok": False, "error": "Fitxer no trobat"})
             return
 
         if parsed.path == "/api/upload":
