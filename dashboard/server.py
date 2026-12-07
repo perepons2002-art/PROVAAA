@@ -74,6 +74,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._send_json({"files": files})
             return
 
+        if parsed.path == "/api/files":
+            qs = urllib.parse.parse_qs(parsed.query)
+            exp_id = qs.get("expedient", ["general"])[0]
+            stage = qs.get("stage", ["0"])[0]
+            target_dir = INPUTS_DIR / f"exp_{exp_id}" / f"etapa_{stage}"
+            files = [f.name for f in sorted(target_dir.iterdir()) if f.is_file()] if target_dir.exists() else []
+            self._send_json({"files": files})
+            return
+
         if parsed.path.startswith("/outputs/"):
             fname = urllib.parse.unquote(parsed.path.replace("/outputs/", "", 1))
             fpath = OUTPUTS_DIR / fname
@@ -127,15 +136,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
         if parsed.path == "/api/upload":
             exp_id = str(data.get("expedient", "general"))
+            stage = str(data.get("stage", "0"))
             filename = Path(data.get("filename", "document.bin")).name
             b64 = data.get("content_base64", "")
             if "," in b64:
                 b64 = b64.split(",", 1)[1]
-            dest_dir = INPUTS_DIR / exp_id
+            dest_dir = INPUTS_DIR / f"exp_{exp_id}" / f"etapa_{stage}"
             dest_dir.mkdir(parents=True, exist_ok=True)
             dest_file = dest_dir / filename
             dest_file.write_bytes(base64.b64decode(b64))
-            self._send_json({"ok": True, "saved": f"{exp_id}/{filename}"})
+            self._send_json({"ok": True, "saved": f"exp_{exp_id}/etapa_{stage}/{filename}"})
             return
 
         if parsed.path == "/api/generar-memoria":

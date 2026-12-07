@@ -67,6 +67,7 @@
       <p style="color:#64748b;font-size:14px;">Usuari: <code>aroa</code> o <code>soci</code> · Contrasenya: <code>1234</code></p>
       <input id="u" placeholder="Usuari" value="aroa" style="width:100%" />
       <input id="p" type="password" placeholder="Contrasenya" value="1234" style="width:100%" />
+      <div id="login-err" style="color:#dc2626;font-size:13px;margin-bottom:10px;display:none;">❌ Usuari o contrasenya incorrectes</div>
       <button class="btn" style="width:100%" onclick="login()">Entrar a la Plataforma</button>
     </div>
 
@@ -98,7 +99,7 @@
           <button class="btn" onclick="addExpedient()">+ Afegir</button>
           <table>
             <thead>
-              <tr><th>Expedient</th><th>Línia</th><th>Fitxa</th><th>Fase actual</th><th>Semàfor</th><th>Acció</th></tr>
+              <tr><th>Expedient</th><th>Línia</th><th>Fitxa</th><th>Fase actual</th><th>Progrés</th><th>Semàfor</th><th>Acció</th></tr>
             </thead>
             <tbody id="exp-body"></tbody>
           </table>
@@ -107,13 +108,10 @@
 
       <section id="v-linia" class="view hidden">
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
             <div>
-              <label style="font-weight:600;font-size:14px;">Línia de producció:</label>
-              <select id="line-select" onchange="changeLine(this.value)">
-                <option value="CAEs">⚡ Tramitació CAEs (MITECO)</option>
-                <option value="FV">☀️ Legalització Fotovoltaica Autoconsum</option>
-              </select>
+              <span id="line-badge" class="badge go" style="font-size:13px;padding:6px 12px;">⚡ Línia: CAEs (MITECO)</span>
+              <span id="exp-pct" style="margin-left:10px;font-weight:700;font-size:14px;color:#0f172a;">0% completat</span>
             </div>
             <span id="stage-semafor" class="badge stop">Falten documents</span>
           </div>
@@ -125,6 +123,7 @@
             <p style="margin:0 0 8px;font-size:14px;font-weight:600;">Pujar document d'aquesta etapa (PDF, foto, Excel)</p>
             <input type="file" id="stage-file" onchange="uploadFile()" />
             <div id="upload-status" style="font-size:13px;color:#059669;margin-top:6px;"></div>
+            <ul id="stage-files-list" style="text-align:left;font-size:13px;color:#334155;margin-top:10px;padding-left:20px;"></ul>
           </div>
           <div class="wizard-nav">
             <button id="btn-prev" class="btn btn-sec" onclick="moveStage(-1)">← Enrere</button>
@@ -188,9 +187,17 @@
     let activeExp = null;
     let allExpedients = [];
 
+    const USERS = { aroa: '1234', soci: '1234' };
+
     function login() {
-      const u = document.getElementById('u').value.trim();
-      if (!u) return;
+      const u = document.getElementById('u').value.trim().toLowerCase();
+      const p = document.getElementById('p').value;
+      const err = document.getElementById('login-err');
+      if (!USERS[u] || USERS[u] !== p) {
+        err.style.display = 'block';
+        return;
+      }
+      err.style.display = 'none';
       document.getElementById('login-box').classList.add('hidden');
       document.getElementById('app-box').classList.remove('hidden');
       document.getElementById('user-info').textContent = '👤 ' + u;
@@ -213,9 +220,10 @@
     }
 
     function openLine(line, btn) {
+      activeExp = null;
       currentLine = line;
       currentStage = 0;
-      document.getElementById('line-select').value = line;
+      checkedDocs = {};
       showView('v-linia', btn);
       renderStage();
     }
@@ -226,9 +234,21 @@
       renderStage();
     }
 
+    function calcPercent(line, docsObj) {
+      const stages = LINES[line] || LINES.CAEs;
+      let total = 0, done = 0;
+      stages.forEach((s, si) => s.docs.forEach((_, di) => {
+        total++;
+        if (docsObj && docsObj[`${line}-${si}-${di}`]) done++;
+      }));
+      return total ? Math.round((done / total) * 100) : 0;
+    }
+
     function renderStage() {
       const stages = LINES[currentLine];
       const st = stages[currentStage];
+      document.getElementById('line-badge').textContent = currentLine === 'FV' ? '☀️ Línia: Legalització FV' : '⚡ Línia: CAEs (MITECO)';
+      document.getElementById('exp-pct').textContent = calcPercent(currentLine, checkedDocs) + '% completat';
       document.getElementById('steps-bar').innerHTML = stages.map((s, i) =>
         `<span class="step-pill ${i === currentStage ? 'current' : (i < currentStage ? 'done' : '')}">${s.title}</span>`
       ).join('');
@@ -243,6 +263,7 @@
       }).join('');
       document.getElementById('upload-status').textContent = '';
       updateStageControls();
+      loadStageFiles();
     }
 
     async function saveExpedientState() {
@@ -277,12 +298,22 @@
     function updateStageControls() {
       const stages = LINES[currentLine];
       const st = stages[currentStage];
-      const allDone = st.docs.every((_, i) => checkedDocs[`${currentLine}-${currentStage}-${i}`]);
+      const doneCount = st.docs.filter((_, i) => checkedDocs[`${currentLine}-${currentStage}-${i}`]).length;
+      const allDone = doneCount === st.docs.length;
       const badge = document.getElementById('stage-semafor');
-      badge.textContent = allDone ? '🟢 Etapa Completa' : '🔴 Falten documents';
-      badge.className = 'badge ' + (allDone ? 'go' : 'stop');
+      if (allDone) {
+        badge.textContent = '🟢 Etapa Completa';
+        badge.className = 'badge go';
+      } else if (doneCount > 0) {
+        badge.textContent = `🟡 A mitges (${doneCount}/${st.docs.length})`;
+        badge.className = 'badge warn';
+      } else {
+        badge.textContent = '🔴 Falten documents';
+        badge.className = 'badge stop';
+      }
+      document.getElementById('exp-pct').textContent = calcPercent(currentLine, checkedDocs) + '% completat';
       document.getElementById('btn-prev').disabled = currentStage === 0;
-      document.getElementById('btn-next').disabled = !allDone || currentStage === stages.length - 1;
+      document.getElementById('btn-next').disabled = currentStage === stages.length - 1;
     }
 
     function moveStage(delta) {
@@ -297,25 +328,36 @@
       currentLine = activeExp.linia === 'FV' || activeExp.fitxa === 'FV-AUTO' ? 'FV' : 'CAEs';
       currentStage = activeExp.stage || 0;
       checkedDocs = activeExp.checkedDocs || {};
-      document.getElementById('line-select').value = currentLine;
       showView('v-linia', null);
       document.getElementById('page-title').textContent = 'Expedient: ' + activeExp.nom;
       renderStage();
+    }
+
+    async function loadStageFiles() {
+      const expId = activeExp ? activeExp.id : currentLine;
+      const r = await fetch(`/api/files?expedient=${expId}&stage=${currentStage}`);
+      const d = await r.json();
+      const ul = document.getElementById('stage-files-list');
+      ul.innerHTML = d.files.length
+        ? d.files.map(f => `<li>📄 ${f}</li>`).join('')
+        : '<li style="color:#94a3b8;list-style:none;">Cap document pujat encara en aquesta etapa.</li>';
     }
 
     async function uploadFile() {
       const fileInput = document.getElementById('stage-file');
       const file = fileInput.files[0];
       if (!file) return;
+      const expId = activeExp ? activeExp.id : currentLine;
       const reader = new FileReader();
       reader.onload = async () => {
         const r = await fetch('/api/upload', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({ expedient: currentLine, filename: file.name, content_base64: reader.result })
+          body: JSON.stringify({ expedient: expId, stage: currentStage, filename: file.name, content_base64: reader.result })
         });
         const d = await r.json();
-        document.getElementById('upload-status').textContent = d.ok ? `✅ Pujat a 01-inputs/${d.saved}` : '❌ Error pujant arxiu';
+        document.getElementById('upload-status').textContent = d.ok ? `✅ Pujat: ${file.name}` : '❌ Error pujant arxiu';
+        loadStageFiles();
       };
       reader.readAsDataURL(file);
     }
@@ -325,14 +367,18 @@
       const d = await r.json();
       allExpedients = d.expedients;
       document.getElementById('kpi-total').textContent = d.expedients.length;
-      document.getElementById('exp-body').innerHTML = d.expedients.map(e => `
+      document.getElementById('exp-body').innerHTML = d.expedients.map(e => {
+        const line = e.linia === 'FV' || e.fitxa === 'FV-AUTO' ? 'FV' : 'CAEs';
+        const pct = calcPercent(line, e.checkedDocs);
+        return `
         <tr>
           <td><strong>${e.nom}</strong><br><small style="color:#64748b">${e.notes || ''}</small></td>
           <td>${e.linia}</td><td>${e.fitxa}</td><td>${e.fase}</td>
+          <td><strong>${pct}%</strong></td>
           <td><span class="badge ${e.semafor === 'APTE' ? 'go' : 'warn'}">${e.semafor}</span></td>
           <td><button class="btn" style="padding:6px 12px;font-size:12px;" onclick="openExpedient(${e.id})">Obrir →</button></td>
-        </tr>
-      `).join('');
+        </tr>`;
+      }).join('');
     }
 
     async function addExpedient() {
