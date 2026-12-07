@@ -1,3 +1,4 @@
+import base64
 import http.server
 import json
 import os
@@ -8,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DASHBOARD_DIR = ROOT / "dashboard"
+INPUTS_DIR = ROOT / "01-inputs"
 OUTPUTS_DIR = ROOT / "03-outputs"
 EXPEDIENTS_FILE = DASHBOARD_DIR / "expedients.json"
 
@@ -19,7 +21,7 @@ DEFAULT_EXPEDIENTS = [
         "fitxa": "TER030",
         "fase": "Fase 6 — Auditoria ENAC",
         "semafor": "APTE",
-        "notes": "Simulació completa validada",
+        "notes": "Simulació completa validada (210 MWh/any)",
     },
     {
         "id": 2,
@@ -101,6 +103,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             exps.append(nou)
             EXPEDIENTS_FILE.write_text(json.dumps(exps, indent=2, ensure_ascii=False), encoding="utf-8")
             self._send_json({"ok": True, "expedient": nou})
+            return
+
+        if parsed.path == "/api/upload":
+            exp_id = str(data.get("expedient", "general"))
+            filename = Path(data.get("filename", "document.bin")).name
+            b64 = data.get("content_base64", "")
+            if "," in b64:
+                b64 = b64.split(",", 1)[1]
+            dest_dir = INPUTS_DIR / exp_id
+            dest_dir.mkdir(parents=True, exist_ok=True)
+            dest_file = dest_dir / filename
+            dest_file.write_bytes(base64.b64decode(b64))
+            self._send_json({"ok": True, "saved": f"{exp_id}/{filename}"})
             return
 
         if parsed.path == "/api/generar-memoria":

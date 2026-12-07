@@ -6,39 +6,44 @@
   <title>Oficina Tècnica — Plataforma d'Enginyeria</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; display: flex; min-height: 100vh; }
-    .sidebar { width: 250px; background: #0f172a; color: #e2e8f0; display: flex; flex-direction: column; padding: 20px 14px; flex-shrink: 0; }
-    .brand { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 24px; padding: 0 8px; }
-    .brand span { color: #38bdf8; }
-    .menu-title { font-size: 11px; text-transform: uppercase; color: #94a3b8; margin: 14px 8px 6px; letter-spacing: 0.05em; }
-    .nav-btn { background: transparent; border: none; color: #cbd5e1; text-align: left; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; width: 100%; margin-bottom: 4px; }
+    body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; display: flex; min-height: 100vh; }
+    .sidebar { width: 260px; background: #0f172a; color: #e2e8f0; display: flex; flex-direction: column; padding: 24px 16px; flex-shrink: 0; }
+    .brand { font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 28px; padding: 0 8px; letter-spacing: -0.02em; }
+    .brand span { color: #10b981; }
+    .menu-title { font-size: 11px; text-transform: uppercase; color: #64748b; margin: 16px 8px 8px; letter-spacing: 0.08em; font-weight: 700; }
+    .nav-btn { background: transparent; border: none; color: #cbd5e1; text-align: left; padding: 11px 14px; border-radius: 10px; cursor: pointer; font-size: 14px; width: 100%; margin-bottom: 4px; transition: all 0.15s; font-weight: 500; }
     .nav-btn:hover, .nav-btn.active { background: #1e293b; color: #fff; }
-    .nav-sub { padding-left: 24px; font-size: 13px; }
-    .main { flex: 1; padding: 28px; overflow-y: auto; }
+    .nav-sub { padding-left: 26px; font-size: 13px; color: #94a3b8; }
+    .main { flex: 1; padding: 32px; overflow-y: auto; }
     .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-    .card { background: #fff; border-radius: 12px; padding: 22px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(15,23,42,0.06); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi { background: #fff; border-radius: 14px; padding: 18px 20px; border: 1px solid #e2e8f0; }
+    .kpi-label { font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; }
+    .kpi-val { font-size: 26px; font-weight: 800; color: #0f172a; margin-top: 6px; }
+    .card { background: #fff; border-radius: 14px; padding: 24px; margin-bottom: 20px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(15,23,42,0.03); }
     h1, h2, h3 { margin-top: 0; }
-    .btn { background: #0284c7; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
-    .btn:hover { background: #0369a1; }
-    .btn-sec { background: #e2e8f0; color: #0f172a; }
-    .btn-sec:hover { background: #cbd5e1; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    input, select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-right: 8px; margin-bottom: 8px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
-    th { color: #475569; font-weight: 600; background: #f8fafc; }
+    .btn { background: #10b981; color: #fff; border: none; padding: 10px 18px; border-radius: 9px; cursor: pointer; font-size: 14px; font-weight: 600; transition: background 0.15s; }
+    .btn:hover { background: #059669; }
+    .btn-sec { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
+    .btn-sec:hover { background: #e2e8f0; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    input, select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 14px; margin-right: 8px; margin-bottom: 8px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    th, td { text-align: left; padding: 13px 12px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    th { color: #64748b; font-weight: 600; background: #f8fafc; font-size: 12px; text-transform: uppercase; }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
     .go { background: #dcfce7; color: #166534; }
     .warn { background: #fef9c3; color: #854d0e; }
     .stop { background: #fee2e2; color: #991b1b; }
-    .steps-bar { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
-    .step-pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; background: #e2e8f0; color: #475569; font-weight: 600; }
-    .step-pill.current { background: #0284c7; color: #fff; }
+    .steps-bar { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .step-pill { padding: 6px 14px; border-radius: 999px; font-size: 12px; background: #f1f5f9; color: #64748b; font-weight: 600; }
+    .step-pill.current { background: #0f172a; color: #fff; }
     .step-pill.done { background: #dcfce7; color: #166534; }
-    .chk-item { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
-    .chk-item input { margin: 0; width: 18px; height: 18px; }
-    .wizard-nav { display: flex; justify-content: space-between; margin-top: 18px; }
-    pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+    .chk-item { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 8px; cursor: pointer; background: #f8fafc; }
+    .chk-item input { margin: 0; width: 18px; height: 18px; accent-color: #10b981; }
+    .upload-box { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 18px; text-align: center; margin-top: 14px; background: #f8fafc; }
+    .wizard-nav { display: flex; justify-content: space-between; margin-top: 20px; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 10px; overflow-x: auto; font-size: 13px; }
     .hidden { display: none; }
   </style>
 </head>
@@ -57,7 +62,7 @@
   </aside>
 
   <main class="main">
-    <div id="login-box" class="card" style="max-width:440px;margin:60px auto;">
+    <div id="login-box" class="card" style="max-width:420px;margin:70px auto;">
       <h2>Accés Administradors</h2>
       <p style="color:#64748b;font-size:14px;">Usuari: <code>aroa</code> o <code>soci</code> · Contrasenya: <code>1234</code></p>
       <input id="u" placeholder="Usuari" value="aroa" style="width:100%" />
@@ -71,8 +76,12 @@
         <div id="user-info" style="font-size:14px;color:#475569;font-weight:600;"></div>
       </div>
 
-      <!-- VISTA 1: TAULER -->
       <section id="v-tauler" class="view">
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-label">Expedients Actius</div><div class="kpi-val" id="kpi-total">2</div></div>
+          <div class="kpi"><div class="kpi-label">Línies Disponibles</div><div class="kpi-val">2</div></div>
+          <div class="kpi"><div class="kpi-label">Estalvi Simulat</div><div class="kpi-val">260 MWh/any</div></div>
+        </div>
         <div class="card">
           <h3>Nou Expedient</h3>
           <input id="new-nom" placeholder="Nom client / hotel" />
@@ -93,7 +102,6 @@
         </div>
       </section>
 
-      <!-- VISTA 2: LINIES DE PRODUCCIO (WIZARD) -->
       <section id="v-linia" class="view hidden">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
@@ -110,6 +118,11 @@
           <h3 id="stage-title"></h3>
           <p id="stage-desc" style="color:#475569;font-size:14px;"></p>
           <div id="stage-docs"></div>
+          <div class="upload-box">
+            <p style="margin:0 0 8px;font-size:14px;font-weight:600;">Pujar document d'aquesta etapa (PDF, foto, Excel)</p>
+            <input type="file" id="stage-file" onchange="uploadFile()" />
+            <div id="upload-status" style="font-size:13px;color:#059669;margin-top:6px;"></div>
+          </div>
           <div class="wizard-nav">
             <button id="btn-prev" class="btn btn-sec" onclick="moveStage(-1)">← Enrere</button>
             <button id="btn-next" class="btn" onclick="moveStage(1)">Endavant →</button>
@@ -117,7 +130,6 @@
         </div>
       </section>
 
-      <!-- VISTA 3: CALCULADORA -->
       <section id="v-calc" class="view hidden">
         <div class="card">
           <h3>Calculadora de Pre-viabilitat (Fase 1)</h3>
@@ -129,7 +141,6 @@
         </div>
       </section>
 
-      <!-- VISTA 4: GENERADOR WORD -->
       <section id="v-word" class="view hidden">
         <div class="card">
           <h3>Generador Automàtic de Memòria Word (.docx)</h3>
@@ -144,7 +155,6 @@
         </div>
       </section>
 
-      <!-- VISTA 5: OUTPUTS -->
       <section id="v-outputs" class="view hidden">
         <div class="card">
           <h3>Entregables Generats (<code>03-outputs/</code>)</h3>
@@ -220,7 +230,7 @@
         const chk = checkedDocs[k] ? 'checked' : '';
         return `<label class="chk-item"><input type="checkbox" ${chk} onchange="toggleDoc('${k}', this.checked)"> <span>${d}</span></label>`;
       }).join('');
-
+      document.getElementById('upload-status').textContent = '';
       updateStageControls();
     }
 
@@ -245,9 +255,27 @@
       renderStage();
     }
 
+    async function uploadFile() {
+      const fileInput = document.getElementById('stage-file');
+      const file = fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const r = await fetch('/api/upload', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ expedient: currentLine, filename: file.name, content_base64: reader.result })
+        });
+        const d = await r.json();
+        document.getElementById('upload-status').textContent = d.ok ? `✅ Pujat a 01-inputs/${d.saved}` : '❌ Error pujant arxiu';
+      };
+      reader.readAsDataURL(file);
+    }
+
     async function loadExpedients() {
       const r = await fetch('/api/expedients');
       const d = await r.json();
+      document.getElementById('kpi-total').textContent = d.expedients.length;
       document.getElementById('exp-body').innerHTML = d.expedients.map(e => `
         <tr>
           <td>${e.nom}</td><td>${e.linia}</td><td>${e.fitxa}</td><td>${e.fase}</td>
