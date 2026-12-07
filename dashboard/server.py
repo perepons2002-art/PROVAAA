@@ -2,12 +2,41 @@ import http.server
 import json
 import os
 import subprocess
+import sys
 import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DASHBOARD_DIR = ROOT / "dashboard"
 OUTPUTS_DIR = ROOT / "03-outputs"
+EXPEDIENTS_FILE = DASHBOARD_DIR / "expedients.json"
+
+DEFAULT_EXPEDIENTS = [
+    {
+        "id": 1,
+        "nom": "Hotel Costa Brava (1.250 downlights)",
+        "linia": "CAEs",
+        "fitxa": "TER030",
+        "fase": "Fase 6 — Auditoria ENAC",
+        "semafor": "APTE",
+        "notes": "Simulació completa validada",
+    },
+    {
+        "id": 2,
+        "nom": "Cas 4 Referència (20 kW -> 10 kW)",
+        "linia": "CAEs",
+        "fitxa": "TER030",
+        "fase": "Fase 6 — Auditoria ENAC",
+        "semafor": "PENDENT",
+        "notes": "Falten factura, datasheet i fotos GPS",
+    },
+]
+
+
+def llegir_expedients() -> list:
+    if not EXPEDIENTS_FILE.exists():
+        EXPEDIENTS_FILE.write_text(json.dumps(DEFAULT_EXPEDIENTS, indent=2, ensure_ascii=False), encoding="utf-8")
+    return json.loads(EXPEDIENTS_FILE.read_text(encoding="utf-8"))
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -21,14 +50,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             kwh = qs.get("kwh", ["50000"])[0]
             preu = qs.get("preu", ["115"])[0]
             res = subprocess.run(
-                ["python", str(ROOT / "scripts" / "previabilitat_cae.py"), "--kwh", kwh, "--preu", preu],
+                [sys.executable, str(ROOT / "scripts" / "previabilitat_cae.py"), "--kwh", kwh, "--preu", preu],
                 capture_output=True,
                 text=True,
             )
-            self._send_json({"output": res.stdout.strip(), "code": res.returncode})
+            out = res.stdout.strip() or res.stderr.strip() or "Sense resposta"
+            self._send_json({"output": out, "code": res.returncode})
+            return
+
+        if parsed.path == "/api/expedients":
+            self._send_json({"expedients": llegir_expedients()})
             return
 
         if parsed.path == "/api/outputs":
+            OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
             files = [f.name for f in sorted(OUTPUTS_DIR.iterdir()) if f.is_file()]
             self._send_json({"files": files})
             return
@@ -46,6 +81,68 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return
 
         super().do_GET()
+
+    def do_POST(self):
+        parsed = urllib.parse.urlparse(self.path)
+        length = int(self.headers.get("Content-Length", 0))
+        data = json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
+
+        if parsed.path == "/api/expedients":
+            exps = llegir_expedients()
+            nou = {
+                "id": max([e["id"] for e in exps], default=0) + 1,
+                "nom": data.get("nom", "Nou Expedient"),
+                "linia": data.get("linia", "CAEs"),
+                "fitxa": data.get("fitxa", "TER030"),
+                "fase": data.get("fase", "Fase 1 — Pre-viabilitat"),
+                "semafor": data.get("semafor", "PENDENT"),
+                "notes": data.get("notes", ""),
+            }
+            exps.append(nou)
+            EXPEDIENTS_FILE.write_text(json.dumps(exps, indent=2, ensure_ascii=False), encoding="utf-8")
+            self._send_json({"ok": True, "expedient": nou})
+            return
+
+        if parsed.path == "/api/generar-memoria":
+            nom = data.get("nom", "Hotel Exemple").strip()
+            fitxa = data.get("fitxa", "TER030").strip()
+            pi = float(data.get("pi", 20))
+            pf = float(data.get("pf", 10))
+            hores = float(data.get("hores", 5000))
+            estalvi = (pi - pf) * hores
+            slug = "".join(c if c.isalnum() else "-" for c in nom.lower()).strip("-")
+            md_path = OUTPUTS_DIR / f"{slug}-{fitxa}.md"
+            docx_path = OUTPUTS_DIR / f"{slug}-{fitxa}.docx"
+
+            md_text = f"""# MEMÒRIA TÈCNICA JUSTIFICATIVA — {nom.upper()} ({fitxa})
+
+## 1. INTRODUCCIÓ
+### 1.1. Objecte
+Justificació tècnica de l'actuació d'eficiència energètica sota la fitxa **{fitxa}** del MITECO per a **{nom}**.
+
+## 2. SITUACIÓ INICIAL VS. FINAL
+- **Potència inicial:** {pi:.2f} kW
+- **Potència final:** {pf:.2f} kW
+- **Hores anuals:** {hores:.0f} h/any
+- **Estalvi energètic anual certificat:** {estalvi:,.2f} kWh/any ({estalvi/1000:,.2f} MWh/any)
+
+## 3. CONCLUSIONS
+Actuació elegible sota el RD 36/2023 (posterior al 26/01/2023) i sense ajuts incompatibles del FNEE.
+"""
+            OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
+            md_path.write_text(md_text, encoding="utf-8")
+            res = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "generar_word.py"), str(md_path), "-o", str(docx_path)],
+                capture_output=True,
+                text=True,
+            )
+            if res.returncode == 0:
+                self._send_json({"ok": True, "file": docx_path.name})
+            else:
+                self._send_json({"ok": False, "error": res.stderr or res.stdout})
+            return
+
+        self.send_error(404)
 
     def _send_json(self, data: dict):
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")

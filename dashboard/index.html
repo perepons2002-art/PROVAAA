@@ -3,104 +3,303 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Oficina Tècnica — Dashboard CAEs & Enginyeria</title>
+  <title>Oficina Tècnica — Plataforma d'Enginyeria</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; color: #1f2937; }
-    header { background: #0f172a; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
-    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
-    .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; display: flex; min-height: 100vh; }
+    .sidebar { width: 250px; background: #0f172a; color: #e2e8f0; display: flex; flex-direction: column; padding: 20px 14px; flex-shrink: 0; }
+    .brand { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 24px; padding: 0 8px; }
+    .brand span { color: #38bdf8; }
+    .menu-title { font-size: 11px; text-transform: uppercase; color: #94a3b8; margin: 14px 8px 6px; letter-spacing: 0.05em; }
+    .nav-btn { background: transparent; border: none; color: #cbd5e1; text-align: left; padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; width: 100%; margin-bottom: 4px; }
+    .nav-btn:hover, .nav-btn.active { background: #1e293b; color: #fff; }
+    .nav-sub { padding-left: 24px; font-size: 13px; }
+    .main { flex: 1; padding: 28px; overflow-y: auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .card { background: #fff; border-radius: 12px; padding: 22px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(15,23,42,0.06); }
+    h1, h2, h3 { margin-top: 0; }
+    .btn { background: #0284c7; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; }
+    .btn:hover { background: #0369a1; }
+    .btn-sec { background: #e2e8f0; color: #0f172a; }
+    .btn-sec:hover { background: #cbd5e1; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    input, select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-right: 8px; margin-bottom: 8px; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
-    th { background: #f9fafb; }
-    .badge { padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    th { color: #475569; font-weight: 600; background: #f8fafc; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
     .go { background: #dcfce7; color: #166534; }
     .warn { background: #fef9c3; color: #854d0e; }
-    button { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; }
-    button:hover { background: #1d4ed8; }
-    input { padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; margin-right: 8px; }
-    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+    .stop { background: #fee2e2; color: #991b1b; }
+    .steps-bar { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .step-pill { padding: 6px 12px; border-radius: 999px; font-size: 12px; background: #e2e8f0; color: #475569; font-weight: 600; }
+    .step-pill.current { background: #0284c7; color: #fff; }
+    .step-pill.done { background: #dcfce7; color: #166534; }
+    .chk-item { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
+    .chk-item input { margin: 0; width: 18px; height: 18px; }
+    .wizard-nav { display: flex; justify-content: space-between; margin-top: 18px; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
-  <header>
-    <div><strong>Oficina Tècnica</strong> · Gestió d'Expedients (CAEs / FV Autoconsum)</div>
-    <div id="user-info"></div>
-  </header>
+  <aside class="sidebar">
+    <div class="brand">Oficina <span>Tècnica</span></div>
+    <div class="menu-title">Principal</div>
+    <button class="nav-btn active" onclick="showView('v-tauler', this)">📊 Tauler d'Expedients</button>
+    <div class="menu-title">Línies de Producció</div>
+    <button class="nav-btn" onclick="openLine('CAEs', this)">⚡ Línia CAEs (MITECO)</button>
+    <button class="nav-btn nav-sub" onclick="openLine('FV', this)">☀️ Legalització FV</button>
+    <div class="menu-title">Eines Ràpides</div>
+    <button class="nav-btn" onclick="showView('v-calc', this)">🧮 Pre-viabilitat (Fase 1)</button>
+    <button class="nav-btn" onclick="showView('v-word', this)">📄 Generador Memòria Word</button>
+    <button class="nav-btn" onclick="showView('v-outputs', this)">📁 Entregables (03-outputs)</button>
+  </aside>
 
-  <div class="container">
-    <div id="login-box" class="card">
+  <main class="main">
+    <div id="login-box" class="card" style="max-width:440px;margin:60px auto;">
       <h2>Accés Administradors</h2>
-      <p>Prototip local (usuari: <code>aroa</code> o <code>soci</code>, contrasenya: <code>1234</code>)</p>
-      <input id="u" placeholder="Usuari" value="aroa" />
-      <input id="p" type="password" placeholder="Contrasenya" value="1234" />
-      <button onclick="login()">Entrar</button>
+      <p style="color:#64748b;font-size:14px;">Usuari: <code>aroa</code> o <code>soci</code> · Contrasenya: <code>1234</code></p>
+      <input id="u" placeholder="Usuari" value="aroa" style="width:100%" />
+      <input id="p" type="password" placeholder="Contrasenya" value="1234" style="width:100%" />
+      <button class="btn" style="width:100%" onclick="login()">Entrar a la Plataforma</button>
     </div>
 
     <div id="app-box" class="hidden">
-      <div class="card">
-        <h2>Expedients Actius</h2>
-        <table>
-          <thead>
-            <tr><th>Expedient</th><th>Línia</th><th>Fitxa</th><th>Fase actual</th><th>Semàfor</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Hotel Costa Brava (1.250 downlights)</td>
-              <td>CAEs</td>
-              <td>TER030</td>
-              <td>Fase 6 — Auditoria ENAC</td>
-              <td><span class="badge go">APTE (Simulació)</span></td>
-            </tr>
-            <tr>
-              <td>Cas 4 Referència (20 kW → 10 kW)</td>
-              <td>CAEs</td>
-              <td>TER030</td>
-              <td>Fase 6 — Auditoria ENAC</td>
-              <td><span class="badge warn">Falten docs físics</span></td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="topbar">
+        <h2 id="page-title" style="margin:0">Tauler d'Expedients</h2>
+        <div id="user-info" style="font-size:14px;color:#475569;font-weight:600;"></div>
       </div>
 
-      <div class="card">
-        <h2>Calculadora Ràpida de Pre-viabilitat (Fase 1)</h2>
-        <input id="kwh" type="number" value="50000" placeholder="Estalvi kWh/any" />
-        <input id="preu" type="number" value="110" placeholder="Preu EUR/MWh" />
-        <button onclick="calcPre()">Calcular Rendibilitat</button>
-        <pre id="pre-res">Prem "Calcular Rendibilitat" per executar scripts/previabilitat_cae.py...</pre>
-      </div>
+      <!-- VISTA 1: TAULER -->
+      <section id="v-tauler" class="view">
+        <div class="card">
+          <h3>Nou Expedient</h3>
+          <input id="new-nom" placeholder="Nom client / hotel" />
+          <select id="new-fitxa">
+            <option value="TER030">CAEs — TER030 (LED)</option>
+            <option value="TER040">CAEs — TER040 (Clima/Bomba calor)</option>
+            <option value="TER050">CAEs — TER050 (BMS/BACS)</option>
+            <option value="FV-AUTO">FV Autoconsum</option>
+          </select>
+          <input id="new-notes" placeholder="Notes / què falta" />
+          <button class="btn" onclick="addExpedient()">+ Afegir</button>
+          <table>
+            <thead>
+              <tr><th>Expedient</th><th>Línia</th><th>Fitxa</th><th>Fase actual</th><th>Semàfor</th><th>Notes</th></tr>
+            </thead>
+            <tbody id="exp-body"></tbody>
+          </table>
+        </div>
+      </section>
 
-      <div class="card">
-        <h2>Entregables Generats (<code>03-outputs/</code>)</h2>
-        <ul id="outputs-list"></ul>
-      </div>
+      <!-- VISTA 2: LINIES DE PRODUCCIO (WIZARD) -->
+      <section id="v-linia" class="view hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div>
+              <label style="font-weight:600;font-size:14px;">Línia de producció:</label>
+              <select id="line-select" onchange="changeLine(this.value)">
+                <option value="CAEs">⚡ Tramitació CAEs (MITECO)</option>
+                <option value="FV">☀️ Legalització Fotovoltaica Autoconsum</option>
+              </select>
+            </div>
+            <span id="stage-semafor" class="badge stop">Falten documents</span>
+          </div>
+          <div id="steps-bar" class="steps-bar"></div>
+          <h3 id="stage-title"></h3>
+          <p id="stage-desc" style="color:#475569;font-size:14px;"></p>
+          <div id="stage-docs"></div>
+          <div class="wizard-nav">
+            <button id="btn-prev" class="btn btn-sec" onclick="moveStage(-1)">← Enrere</button>
+            <button id="btn-next" class="btn" onclick="moveStage(1)">Endavant →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 3: CALCULADORA -->
+      <section id="v-calc" class="view hidden">
+        <div class="card">
+          <h3>Calculadora de Pre-viabilitat (Fase 1)</h3>
+          <p style="color:#475569;font-size:14px;">Avalua en segons si l'expedient és rendible abans de demanar documentació.</p>
+          <input id="kwh" type="number" value="50000" placeholder="Estalvi kWh/any" />
+          <input id="preu" type="number" value="110" placeholder="Preu EUR/MWh" />
+          <button class="btn" onclick="calcPre()">Calcular Rendibilitat</button>
+          <pre id="pre-res">Prem "Calcular Rendibilitat"...</pre>
+        </div>
+      </section>
+
+      <!-- VISTA 4: GENERADOR WORD -->
+      <section id="v-word" class="view hidden">
+        <div class="card">
+          <h3>Generador Automàtic de Memòria Word (.docx)</h3>
+          <p style="color:#475569;font-size:14px;">Genera la memòria tècnica amb la teva plantilla oficial en 1 clic.</p>
+          <input id="m-nom" placeholder="Nom Hotel / Client" value="Hotel Prova" />
+          <input id="m-fitxa" placeholder="Fitxa" value="TER030" />
+          <input id="m-pi" type="number" value="75" placeholder="Potència inicial (kW)" />
+          <input id="m-pf" type="number" value="22.5" placeholder="Potència final (kW)" />
+          <input id="m-h" type="number" value="4000" placeholder="Hores/any" />
+          <button class="btn" onclick="genWord()">Generar Memòria .docx</button>
+          <p id="word-res"></p>
+        </div>
+      </section>
+
+      <!-- VISTA 5: OUTPUTS -->
+      <section id="v-outputs" class="view hidden">
+        <div class="card">
+          <h3>Entregables Generats (<code>03-outputs/</code>)</h3>
+          <ul id="outputs-list"></ul>
+        </div>
+      </section>
     </div>
-  </div>
+  </main>
 
   <script>
+    const LINES = {
+      CAEs: [
+        { title: '1. Pre-viabilitat', desc: 'Comprovem que l\'actuació és posterior al 26/01/2023, sense ajuts FNEE, i calculem si surt rendible.', docs: ['Dades bàsiques (equips antics vs. nous)', 'Confirmació absència ajuts FNEE', 'Conveni CAE signat'] },
+        { title: '2. Auditoria d\'Inputs', desc: 'Recollim la documentació inicial abans d\'executar l\'obra o per validar l\'existent.', docs: ['Fotos GPS abans de l\'actuació', 'Foto placa de característiques antiga', 'Pressupost / Datasheet PDF'] },
+        { title: '3. Tancament d\'Obra', desc: 'Evidències obligatòries un cop finalitzada la instal·lació.', docs: ['Fotos GPS després de l\'actuació', 'Factura definitiva pagada', 'Certificat RAEE + Butlletí REBT/RITE'] },
+        { title: '4. Càlcul i Memòria', desc: 'Execució determinista en Python, memòria Word amb plantilla i auditoria Pre-ENAC.', docs: ['Excel/CSV de càlcul MITECO', 'Memòria Tècnica (.docx)', 'Veredicte APTE Pre-ENAC'] }
+      ],
+      FV: [
+        { title: '1. Estudi i Disseny', desc: 'Dimensionament de plaques, inversor i punt de connexió.', docs: ['CUPS i darrera factura elèctrica', 'Referència cadastral / ubicació', 'Pressupost acceptat'] },
+        { title: '2. Projecte / MTD', desc: 'Redacció de Memòria Tècnica de Disseny (<=10 kW) o Projecte Visat (>10 kW).', docs: ['Esquema unifilar', 'Fitxes tècniques plaques i inversor', 'Memòria Tècnica / Projecte'] },
+        { title: '3. Legalització Indústria', desc: 'Registre telemàtic i obtenció del CIE (Butlletí).', docs: ['CIE signat per instal·lador', 'Certificat de direcció d\'obra (si >10 kW)', 'Resguard registre Indústria'] }
+      ]
+    };
+
+    let currentLine = 'CAEs';
+    let currentStage = 0;
+    let checkedDocs = {};
+
     function login() {
       const u = document.getElementById('u').value.trim();
       if (!u) return;
       document.getElementById('login-box').classList.add('hidden');
       document.getElementById('app-box').classList.remove('hidden');
-      document.getElementById('user-info').textContent = 'Connectat: ' + u;
+      document.getElementById('user-info').textContent = '👤 ' + u;
+      loadExpedients();
       loadOutputs();
     }
 
+    function showView(id, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('page-title').textContent = btn ? btn.textContent.trim() : 'Oficina Tècnica';
+    }
+
+    function openLine(line, btn) {
+      currentLine = line;
+      currentStage = 0;
+      document.getElementById('line-select').value = line;
+      showView('v-linia', btn);
+      renderStage();
+    }
+
+    function changeLine(line) {
+      currentLine = line;
+      currentStage = 0;
+      renderStage();
+    }
+
+    function renderStage() {
+      const stages = LINES[currentLine];
+      const st = stages[currentStage];
+      document.getElementById('steps-bar').innerHTML = stages.map((s, i) =>
+        `<span class="step-pill ${i === currentStage ? 'current' : (i < currentStage ? 'done' : '')}">${s.title}</span>`
+      ).join('');
+      document.getElementById('stage-title').textContent = st.title;
+      document.getElementById('stage-desc').textContent = st.desc;
+
+      const keyPrefix = `${currentLine}-${currentStage}-`;
+      document.getElementById('stage-docs').innerHTML = st.docs.map((d, i) => {
+        const k = keyPrefix + i;
+        const chk = checkedDocs[k] ? 'checked' : '';
+        return `<label class="chk-item"><input type="checkbox" ${chk} onchange="toggleDoc('${k}', this.checked)"> <span>${d}</span></label>`;
+      }).join('');
+
+      updateStageControls();
+    }
+
+    function toggleDoc(k, val) {
+      checkedDocs[k] = val;
+      updateStageControls();
+    }
+
+    function updateStageControls() {
+      const stages = LINES[currentLine];
+      const st = stages[currentStage];
+      const allDone = st.docs.every((_, i) => checkedDocs[`${currentLine}-${currentStage}-${i}`]);
+      const badge = document.getElementById('stage-semafor');
+      badge.textContent = allDone ? '🟢 Etapa Completa' : '🔴 Falten documents';
+      badge.className = 'badge ' + (allDone ? 'go' : 'stop');
+      document.getElementById('btn-prev').disabled = currentStage === 0;
+      document.getElementById('btn-next').disabled = !allDone || currentStage === stages.length - 1;
+    }
+
+    function moveStage(delta) {
+      currentStage = Math.max(0, Math.min(LINES[currentLine].length - 1, currentStage + delta));
+      renderStage();
+    }
+
+    async function loadExpedients() {
+      const r = await fetch('/api/expedients');
+      const d = await r.json();
+      document.getElementById('exp-body').innerHTML = d.expedients.map(e => `
+        <tr>
+          <td>${e.nom}</td><td>${e.linia}</td><td>${e.fitxa}</td><td>${e.fase}</td>
+          <td><span class="badge ${e.semafor === 'APTE' ? 'go' : 'warn'}">${e.semafor}</span></td>
+          <td>${e.notes || ''}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function addExpedient() {
+      const nom = document.getElementById('new-nom').value.trim();
+      if (!nom) return;
+      await fetch('/api/expedients', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ nom, fitxa: document.getElementById('new-fitxa').value, notes: document.getElementById('new-notes').value })
+      });
+      document.getElementById('new-nom').value = '';
+      document.getElementById('new-notes').value = '';
+      loadExpedients();
+    }
+
     async function calcPre() {
-      const kwh = document.getElementById('kwh').value;
-      const preu = document.getElementById('preu').value;
-      const r = await fetch(`/api/previabilitat?kwh=${kwh}&preu=${preu}`);
+      const r = await fetch(`/api/previabilitat?kwh=${document.getElementById('kwh').value}&preu=${document.getElementById('preu').value}`);
       const d = await r.json();
       document.getElementById('pre-res').textContent = d.output;
+    }
+
+    async function genWord() {
+      const resEl = document.getElementById('word-res');
+      resEl.textContent = 'Generant Word...';
+      const r = await fetch('/api/generar-memoria', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          nom: document.getElementById('m-nom').value, fitxa: document.getElementById('m-fitxa').value,
+          pi: document.getElementById('m-pi').value, pf: document.getElementById('m-pf').value, hores: document.getElementById('m-h').value
+        })
+      });
+      const d = await r.json();
+      if (d.ok) {
+        resEl.innerHTML = `✅ Generat: <a href="/outputs/${encodeURIComponent(d.file)}">${d.file}</a>`;
+        loadOutputs();
+      } else {
+        resEl.textContent = '❌ Error: ' + d.error;
+      }
     }
 
     async function loadOutputs() {
       const r = await fetch('/api/outputs');
       const d = await r.json();
-      const ul = document.getElementById('outputs-list');
-      ul.innerHTML = d.files.map(f => `<li><a href="/outputs/${encodeURIComponent(f)}">${f}</a></li>`).join('');
+      document.getElementById('outputs-list').innerHTML = d.files.map(f => `<li><a href="/outputs/${encodeURIComponent(f)}">${f}</a></li>`).join('');
     }
   </script>
 </body>

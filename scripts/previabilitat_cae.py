@@ -37,7 +37,7 @@ if __name__ == "__main__":
     parser.add_argument("--preu", type=float, default=115.0, help="Preu mercat CAE en EUR/MWh")
     parser.add_argument("--eng", type=float, default=1200.0, help="Cost enginyeria en EUR")
     parser.add_argument("--enac", type=float, default=1500.0, help="Cost verificador ENAC en EUR")
-    parser.add_argument("--delegat", type=float, default=15.0, help="Comissió Subjecte Delegat en %")
+    parser.add_argument("--delegat", type=float, default=15.0, help="Comissió Subjecte Delegat en percentatge")
     args = parser.parse_args()
 
     res = avaluar_rendibilitat(args.kwh, args.preu, args.eng, args.enac, args.delegat)
