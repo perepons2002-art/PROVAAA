@@ -19,18 +19,22 @@ DEFAULT_EXPEDIENTS = [
         "nom": "Hotel Costa Brava (1.250 downlights)",
         "linia": "CAEs",
         "fitxa": "TER030",
-        "fase": "Fase 6 — Auditoria ENAC",
+        "fase": "Fase 4 — Càlcul i Memòria",
         "semafor": "APTE",
         "notes": "Simulació completa validada (210 MWh/any)",
+        "stage": 3,
+        "checkedDocs": {},
     },
     {
         "id": 2,
         "nom": "Cas 4 Referència (20 kW -> 10 kW)",
         "linia": "CAEs",
         "fitxa": "TER030",
-        "fase": "Fase 6 — Auditoria ENAC",
+        "fase": "1. Pre-viabilitat",
         "semafor": "PENDENT",
         "notes": "Falten factura, datasheet i fotos GPS",
+        "stage": 0,
+        "checkedDocs": {},
     },
 ]
 
@@ -96,13 +100,29 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 "nom": data.get("nom", "Nou Expedient"),
                 "linia": data.get("linia", "CAEs"),
                 "fitxa": data.get("fitxa", "TER030"),
-                "fase": data.get("fase", "Fase 1 — Pre-viabilitat"),
+                "fase": data.get("fase", "1. Pre-viabilitat"),
                 "semafor": data.get("semafor", "PENDENT"),
                 "notes": data.get("notes", ""),
+                "stage": 0,
+                "checkedDocs": {},
             }
             exps.append(nou)
             EXPEDIENTS_FILE.write_text(json.dumps(exps, indent=2, ensure_ascii=False), encoding="utf-8")
             self._send_json({"ok": True, "expedient": nou})
+            return
+
+        if parsed.path == "/api/expedients/update":
+            exps = llegir_expedients()
+            exp_id = data.get("id")
+            for e in exps:
+                if e["id"] == exp_id:
+                    for k in ("stage", "checkedDocs", "fase", "semafor", "notes", "linia"):
+                        if k in data:
+                            e[k] = data[k]
+                    EXPEDIENTS_FILE.write_text(json.dumps(exps, indent=2, ensure_ascii=False), encoding="utf-8")
+                    self._send_json({"ok": True, "expedient": e})
+                    return
+            self._send_json({"ok": False, "error": "Expedient no trobat"})
             return
 
         if parsed.path == "/api/upload":

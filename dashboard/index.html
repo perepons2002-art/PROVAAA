@@ -73,7 +73,10 @@
     <div id="app-box" class="hidden">
       <div class="topbar">
         <h2 id="page-title" style="margin:0">Tauler d'Expedients</h2>
-        <div id="user-info" style="font-size:14px;color:#475569;font-weight:600;"></div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div id="user-info" style="font-size:14px;color:#475569;font-weight:600;"></div>
+          <button class="btn btn-sec" style="padding:6px 12px;font-size:12px;" onclick="logout()">Tancar sessió</button>
+        </div>
       </div>
 
       <section id="v-tauler" class="view">
@@ -95,7 +98,7 @@
           <button class="btn" onclick="addExpedient()">+ Afegir</button>
           <table>
             <thead>
-              <tr><th>Expedient</th><th>Línia</th><th>Fitxa</th><th>Fase actual</th><th>Semàfor</th><th>Notes</th></tr>
+              <tr><th>Expedient</th><th>Línia</th><th>Fitxa</th><th>Fase actual</th><th>Semàfor</th><th>Acció</th></tr>
             </thead>
             <tbody id="exp-body"></tbody>
           </table>
@@ -182,6 +185,8 @@
     let currentLine = 'CAEs';
     let currentStage = 0;
     let checkedDocs = {};
+    let activeExp = null;
+    let allExpedients = [];
 
     function login() {
       const u = document.getElementById('u').value.trim();
@@ -191,6 +196,12 @@
       document.getElementById('user-info').textContent = '👤 ' + u;
       loadExpedients();
       loadOutputs();
+    }
+
+    function logout() {
+      document.getElementById('app-box').classList.add('hidden');
+      document.getElementById('login-box').classList.remove('hidden');
+      document.getElementById('user-info').textContent = '';
     }
 
     function showView(id, btn) {
@@ -234,9 +245,33 @@
       updateStageControls();
     }
 
+    async function saveExpedientState() {
+      if (!activeExp) return;
+      const stages = LINES[currentLine];
+      const st = stages[currentStage];
+      const allDone = st.docs.every((_, i) => checkedDocs[`${currentLine}-${currentStage}-${i}`]);
+      activeExp.stage = currentStage;
+      activeExp.checkedDocs = checkedDocs;
+      activeExp.fase = st.title;
+      activeExp.semafor = (currentStage === stages.length - 1 && allDone) ? 'APTE' : 'PENDENT';
+      await fetch('/api/expedients/update', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          id: activeExp.id,
+          stage: activeExp.stage,
+          checkedDocs: activeExp.checkedDocs,
+          fase: activeExp.fase,
+          semafor: activeExp.semafor
+        })
+      });
+      loadExpedients();
+    }
+
     function toggleDoc(k, val) {
       checkedDocs[k] = val;
       updateStageControls();
+      saveExpedientState();
     }
 
     function updateStageControls() {
@@ -252,6 +287,19 @@
 
     function moveStage(delta) {
       currentStage = Math.max(0, Math.min(LINES[currentLine].length - 1, currentStage + delta));
+      renderStage();
+      saveExpedientState();
+    }
+
+    function openExpedient(id) {
+      activeExp = allExpedients.find(e => e.id === id);
+      if (!activeExp) return;
+      currentLine = activeExp.linia === 'FV' || activeExp.fitxa === 'FV-AUTO' ? 'FV' : 'CAEs';
+      currentStage = activeExp.stage || 0;
+      checkedDocs = activeExp.checkedDocs || {};
+      document.getElementById('line-select').value = currentLine;
+      showView('v-linia', null);
+      document.getElementById('page-title').textContent = 'Expedient: ' + activeExp.nom;
       renderStage();
     }
 
@@ -275,12 +323,14 @@
     async function loadExpedients() {
       const r = await fetch('/api/expedients');
       const d = await r.json();
+      allExpedients = d.expedients;
       document.getElementById('kpi-total').textContent = d.expedients.length;
       document.getElementById('exp-body').innerHTML = d.expedients.map(e => `
         <tr>
-          <td>${e.nom}</td><td>${e.linia}</td><td>${e.fitxa}</td><td>${e.fase}</td>
+          <td><strong>${e.nom}</strong><br><small style="color:#64748b">${e.notes || ''}</small></td>
+          <td>${e.linia}</td><td>${e.fitxa}</td><td>${e.fase}</td>
           <td><span class="badge ${e.semafor === 'APTE' ? 'go' : 'warn'}">${e.semafor}</span></td>
-          <td>${e.notes || ''}</td>
+          <td><button class="btn" style="padding:6px 12px;font-size:12px;" onclick="openExpedient(${e.id})">Obrir →</button></td>
         </tr>
       `).join('');
     }
