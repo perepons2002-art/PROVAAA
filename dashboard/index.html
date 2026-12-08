@@ -4,171 +4,217 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Oficina Tècnica — Plataforma d'Enginyeria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    * { box-sizing: border-box; }
-    body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; display: flex; min-height: 100vh; }
-    .sidebar { width: 260px; background: #0f172a; color: #e2e8f0; display: flex; flex-direction: column; padding: 24px 16px; flex-shrink: 0; }
-    .brand { font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 28px; padding: 0 8px; letter-spacing: -0.02em; }
-    .brand span { color: #10b981; }
-    .menu-title { font-size: 11px; text-transform: uppercase; color: #64748b; margin: 16px 8px 8px; letter-spacing: 0.08em; font-weight: 700; }
-    .nav-btn { background: transparent; border: none; color: #cbd5e1; text-align: left; padding: 11px 14px; border-radius: 10px; cursor: pointer; font-size: 14px; width: 100%; margin-bottom: 4px; transition: all 0.15s; font-weight: 500; }
-    .nav-btn:hover, .nav-btn.active { background: #1e293b; color: #fff; }
-    .nav-sub { padding-left: 26px; font-size: 13px; color: #94a3b8; }
-    .main { flex: 1; padding: 32px; overflow-y: auto; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .kpi { background: #fff; border-radius: 14px; padding: 18px 20px; border: 1px solid #e2e8f0; }
-    .kpi-label { font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; }
-    .kpi-val { font-size: 26px; font-weight: 800; color: #0f172a; margin-top: 6px; }
-    .card { background: #fff; border-radius: 14px; padding: 24px; margin-bottom: 20px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(15,23,42,0.03); }
-    h1, h2, h3 { margin-top: 0; }
-    .btn { background: #10b981; color: #fff; border: none; padding: 10px 18px; border-radius: 9px; cursor: pointer; font-size: 14px; font-weight: 600; transition: background 0.15s; }
-    .btn:hover { background: #059669; }
-    .btn-sec { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
-    .btn-sec:hover { background: #e2e8f0; }
-    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    input, select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 14px; margin-right: 8px; margin-bottom: 8px; background: #fff; }
-    table { width: 100%; border-collapse: collapse; margin-top: 14px; }
-    th, td { text-align: left; padding: 13px 12px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
-    th { color: #64748b; font-weight: 600; background: #f8fafc; font-size: 12px; text-transform: uppercase; }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-    .go { background: #dcfce7; color: #166534; }
-    .warn { background: #fef9c3; color: #854d0e; }
-    .stop { background: #fee2e2; color: #991b1b; }
-    .steps-bar { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-    .step-pill { padding: 6px 14px; border-radius: 999px; font-size: 12px; background: #f1f5f9; color: #64748b; font-weight: 600; }
-    .step-pill.current { background: #0f172a; color: #fff; }
-    .step-pill.done { background: #dcfce7; color: #166534; }
-    .chk-item { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 8px; cursor: pointer; background: #f8fafc; }
-    .chk-item input { margin: 0; width: 18px; height: 18px; accent-color: #10b981; }
-    .upload-box { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 18px; text-align: center; margin-top: 14px; background: #f8fafc; }
-    .wizard-nav { display: flex; justify-content: space-between; margin-top: 20px; }
-    pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 10px; overflow-x: auto; font-size: 13px; }
-    .hidden { display: none; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
   </style>
 </head>
-<body>
-  <aside class="sidebar">
-    <div class="brand">Oficina <span>Tècnica</span></div>
-    <div class="menu-title">Principal</div>
-    <button class="nav-btn active" onclick="showView('v-tauler', this)">📊 Tauler d'Expedients</button>
-    <div class="menu-title">Eines Ràpides</div>
-    <button class="nav-btn" onclick="showView('v-calc', this)">🧮 Pre-viabilitat CAEs (Fase 1)</button>
-    <button class="nav-btn" onclick="showView('v-word', this)">📄 Generador Memòria Word</button>
-    <button class="nav-btn" onclick="showView('v-outputs', this)">📁 Entregables (03-outputs)</button>
-  </aside>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex">
 
-  <main class="main">
-    <div id="login-box" class="card" style="max-width:420px;margin:70px auto;">
-      <h2>Accés Administradors</h2>
-      <p style="color:#64748b;font-size:14px;">Usuari: <code>aroa</code> o <code>soci</code> · Contrasenya: <code>1234</code></p>
-      <input id="u" placeholder="Usuari" value="aroa" style="width:100%" />
-      <input id="p" type="password" placeholder="Contrasenya" value="1234" style="width:100%" />
-      <div id="login-err" style="color:#dc2626;font-size:13px;margin-bottom:10px;display:none;">❌ Usuari o contrasenya incorrectes</div>
-      <button class="btn" style="width:100%" onclick="login()">Entrar a la Plataforma</button>
-    </div>
-
-    <div id="app-box" class="hidden">
-      <div class="topbar">
-        <h2 id="page-title" style="margin:0">Tauler d'Expedients</h2>
-        <div style="display:flex;align-items:center;gap:12px;">
-          <div id="user-info" style="font-size:14px;color:#475569;font-weight:600;"></div>
-          <button class="btn btn-sec" style="padding:6px 12px;font-size:12px;" onclick="logout()">Tancar sessió</button>
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="hidden w-64 bg-slate-950 text-slate-300 flex-col justify-between p-5 shrink-0">
+    <div>
+      <div class="flex items-center gap-2.5 px-2 mb-8">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-extrabold text-lg shadow-lg shadow-emerald-500/20">OT</div>
+        <div>
+          <div class="text-white font-bold text-base leading-tight">Oficina Tècnica</div>
+          <div class="text-[11px] text-emerald-400 font-semibold tracking-wide uppercase">CAEs & Enginyeria</div>
         </div>
       </div>
 
-      <section id="v-tauler" class="view">
-        <div class="kpis">
-          <div class="kpi"><div class="kpi-label">Expedients Actius</div><div class="kpi-val" id="kpi-total">2</div></div>
-          <div class="kpi"><div class="kpi-label">Línies Disponibles</div><div class="kpi-val">2</div></div>
-          <div class="kpi"><div class="kpi-label">Estalvi Simulat</div><div class="kpi-val">260 MWh/any</div></div>
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-3 mb-2">Gestió</div>
+      <button onclick="showView('v-tauler', this)" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-800/80 text-white mb-1 transition">
+        <i data-lucide="layout-dashboard" class="w-4 h-4 text-emerald-400"></i> Tauler d'Expedients
+      </button>
+
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-3 mt-6 mb-2">Eines Ràpides</div>
+      <button onclick="showView('v-calc', this)" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white mb-1 transition">
+        <i data-lucide="calculator" class="w-4 h-4"></i> Pre-viabilitat CAEs
+      </button>
+      <button onclick="showView('v-word', this)" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white mb-1 transition">
+        <i data-lucide="file-text" class="w-4 h-4"></i> Generador Word
+      </button>
+      <button onclick="showView('v-outputs', this)" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white mb-1 transition">
+        <i data-lucide="folder-open" class="w-4 h-4"></i> Entregables
+      </button>
+    </div>
+
+    <div class="border-t border-slate-800 pt-4 px-2 flex items-center justify-between">
+      <div class="flex items-center gap-2 text-xs text-slate-400">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="user-info" class="font-semibold text-slate-200"></span>
+      </div>
+      <button onclick="logout()" class="text-xs text-slate-400 hover:text-rose-400 font-medium transition">Sortir</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="flex-1 overflow-y-auto">
+    <!-- LOGIN -->
+    <div id="login-box" class="min-h-screen flex items-center justify-center p-6 bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950">
+      <div class="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-md border border-slate-100">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-500 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-emerald-500/30">OT</div>
+          <div>
+            <h1 class="text-xl font-extrabold text-slate-900">Oficina Tècnica</h1>
+            <p class="text-xs text-slate-500">Plataforma de Tramitació CAEs & Enginyeria</p>
+          </div>
         </div>
-        <div class="card">
-          <h3>Nou Expedient</h3>
-          <input id="new-nom" placeholder="Nom client / hotel" />
-          <select id="new-fitxa">
-            <option value="TER030">CAEs — TER030 (LED)</option>
-            <option value="TER040">CAEs — TER040 (Clima/Bomba calor)</option>
-            <option value="TER050">CAEs — TER050 (BMS/BACS)</option>
-            <option value="FV-AUTO">FV Autoconsum</option>
-          </select>
-          <input id="new-notes" placeholder="Notes / què falta" />
-          <button class="btn" onclick="addExpedient()">+ Afegir</button>
-          <table>
-            <thead>
-              <tr><th>Expedient</th><th>Línia</th><th>Fitxa</th><th>Fase actual</th><th>Progrés</th><th>Semàfor</th><th>Acció</th></tr>
-            </thead>
-            <tbody id="exp-body"></tbody>
-          </table>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Usuari</label>
+            <input id="u" placeholder="aroa o soci" value="aroa" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Contrasenya</label>
+            <input id="p" type="password" placeholder="••••" value="1234" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div id="login-err" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-2 rounded-lg">Usuari o contrasenya incorrectes</div>
+          <button onclick="login()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition">Entrar a la Plataforma</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- APP -->
+    <div id="app-box" class="hidden p-8 max-w-6xl mx-auto">
+      <div class="flex items-center justify-between mb-8">
+        <div>
+          <h2 id="page-title" class="text-2xl font-extrabold text-slate-900 tracking-tight">Tauler d'Expedients</h2>
+          <p class="text-sm text-slate-500 mt-0.5">Control de producció, documentació i entregables</p>
+        </div>
+      </div>
+
+      <!-- TAULER -->
+      <section id="v-tauler" class="view space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="text-xs font-bold uppercase text-slate-400">Expedients Actius</div>
+            <div id="kpi-total" class="text-3xl font-extrabold text-slate-900 mt-1">2</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="text-xs font-bold uppercase text-slate-400">Línies de Producció</div>
+            <div class="text-3xl font-extrabold text-emerald-600 mt-1">CAEs · FV</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="text-xs font-bold uppercase text-slate-400">Estalvi Simulat</div>
+            <div class="text-3xl font-extrabold text-slate-900 mt-1">260 <span class="text-base font-semibold text-slate-400">MWh/any</span></div>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-4">Afegir Nou Expedient</h3>
+          <div class="flex flex-wrap gap-3">
+            <input id="new-nom" placeholder="Nom client / hotel" class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <select id="new-fitxa" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="TER030">CAEs — TER030 (LED)</option>
+              <option value="TER040">CAEs — TER040 (Clima/Bomba calor)</option>
+              <option value="TER050">CAEs — TER050 (BMS/BACS)</option>
+              <option value="FV-AUTO">FV Autoconsum</option>
+            </select>
+            <input id="new-notes" placeholder="Notes / què falta" class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button onclick="addExpedient()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">+ Afegir</button>
+          </div>
+
+          <div class="overflow-x-auto mt-6">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-400">
+                  <th class="py-3 px-3">Expedient</th>
+                  <th class="py-3 px-3">Línia</th>
+                  <th class="py-3 px-3">Fitxa</th>
+                  <th class="py-3 px-3">Fase actual</th>
+                  <th class="py-3 px-3">Progrés</th>
+                  <th class="py-3 px-3">Semàfor</th>
+                  <th class="py-3 px-3 text-right">Acció</th>
+                </tr>
+              </thead>
+              <tbody id="exp-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
+      <!-- WIZARD EXPEDIENT -->
       <section id="v-linia" class="view hidden">
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
-            <div>
-              <span id="line-badge" class="badge go" style="font-size:13px;padding:6px 12px;">⚡ Línia: CAEs (MITECO)</span>
-              <span id="exp-pct" style="margin-left:10px;font-weight:700;font-size:14px;color:#0f172a;">0% completat</span>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+              <span id="line-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">⚡ Línia: CAEs</span>
+              <span id="exp-pct" class="text-sm font-bold text-slate-700">0% completat</span>
             </div>
-            <span id="stage-semafor" class="badge stop">Falten documents</span>
+            <span id="stage-semafor" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700">🔴 Falten documents</span>
           </div>
-          <div id="steps-bar" class="steps-bar"></div>
-          <h3 id="stage-title"></h3>
-          <p id="stage-desc" style="color:#475569;font-size:14px;"></p>
-          <div id="stage-docs"></div>
-          <div class="upload-box">
-            <p style="margin:0 0 8px;font-size:14px;font-weight:600;">Pujar document d'aquesta etapa (PDF, foto, Excel)</p>
-            <input type="file" id="stage-file" onchange="uploadFile()" />
-            <div id="upload-status" style="font-size:13px;color:#059669;margin-top:6px;"></div>
-            <ul id="stage-files-list" style="text-align:left;font-size:13px;color:#334155;margin-top:10px;padding-left:20px;"></ul>
+
+          <div id="steps-bar" class="flex flex-wrap gap-2 my-5"></div>
+
+          <h3 id="stage-title" class="text-lg font-extrabold text-slate-900"></h3>
+          <p id="stage-desc" class="text-sm text-slate-500 mb-5"></p>
+
+          <div id="stage-docs" class="space-y-2.5"></div>
+
+          <div class="mt-6 border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center bg-slate-50/60">
+            <p class="text-sm font-semibold text-slate-700 mb-2">Pujar document d'aquesta etapa (PDF, foto, Excel)</p>
+            <input type="file" id="stage-file" onchange="uploadFile()" class="text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer" />
+            <div id="upload-status" class="text-xs font-semibold text-emerald-600 mt-2"></div>
+            <ul id="stage-files-list" class="text-left text-xs text-slate-600 mt-4 space-y-1.5"></ul>
           </div>
-          <div class="wizard-nav">
-            <button id="btn-prev" class="btn btn-sec" onclick="moveStage(-1)">← Enrere</button>
-            <button id="btn-next" class="btn" onclick="moveStage(1)">Endavant →</button>
+
+          <div class="flex justify-between mt-6 pt-4 border-t border-slate-100">
+            <button id="btn-prev" onclick="moveStage(-1)" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">← Enrere</button>
+            <button id="btn-next" onclick="moveStage(1)" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 disabled:opacity-40">Endavant →</button>
           </div>
         </div>
       </section>
 
+      <!-- CALCULADORA -->
       <section id="v-calc" class="view hidden">
-        <div class="card">
-          <h3>Calculadora de Pre-viabilitat CAEs (Fase 1)</h3>
-          <p style="color:#475569;font-size:14px;">Avalua si una actuació de <strong>Certificats d'Estalvi Energètic (CAE)</strong> és rendible abans d'iniciar l'expedient.</p>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px;">
-            <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Estalvi estimat (kWh/any)</label><input id="kwh" type="number" value="50000" style="width:100%" /></div>
-            <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Preu mercat CAE (€/MWh)</label><input id="preu" type="number" value="115" style="width:100%" /></div>
-            <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Cost Enginyeria (€)</label><input id="eng" type="number" value="1200" style="width:100%" /></div>
-            <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Cost Verificador ENAC (€)</label><input id="enac" type="number" value="1500" style="width:100%" /></div>
-            <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Comissió Subjecte Delegat (%)</label><input id="delegat" type="number" value="15" style="width:100%" /></div>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+          <h3 class="text-lg font-bold text-slate-900 mb-1">Calculadora de Pre-viabilitat CAEs (Fase 1)</h3>
+          <p class="text-sm text-slate-500 mb-5">Avalua si una actuació de Certificats d'Estalvi Energètic (CAE) és rendible abans d'iniciar l'expedient.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-5">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Estalvi estimat (kWh/any)</label><input id="kwh" type="number" value="50000" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Preu mercat CAE (€/MWh)</label><input id="preu" type="number" value="115" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Cost Enginyeria (€)</label><input id="eng" type="number" value="1200" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Cost Verificador ENAC (€)</label><input id="enac" type="number" value="1500" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Comissió Subjecte Delegat (%)</label><input id="delegat" type="number" value="15" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
           </div>
-          <button class="btn" onclick="calcPre()">Calcular Rendibilitat CAE</button>
-          <pre id="pre-res">Prem "Calcular Rendibilitat CAE"...</pre>
+          <button onclick="calcPre()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Calcular Rendibilitat CAE</button>
+          <pre id="pre-res" class="mt-4 bg-slate-950 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto">Prem "Calcular Rendibilitat CAE"...</pre>
         </div>
       </section>
 
+      <!-- WORD -->
       <section id="v-word" class="view hidden">
-        <div class="card">
-          <h3>Generador Automàtic de Memòria Word (.docx)</h3>
-          <p style="color:#475569;font-size:14px;">Genera la memòria tècnica amb la teva plantilla oficial en 1 clic.</p>
-          <input id="m-nom" placeholder="Nom Hotel / Client" value="Hotel Prova" />
-          <input id="m-fitxa" placeholder="Fitxa" value="TER030" />
-          <input id="m-pi" type="number" value="75" placeholder="Potència inicial (kW)" />
-          <input id="m-pf" type="number" value="22.5" placeholder="Potència final (kW)" />
-          <input id="m-h" type="number" value="4000" placeholder="Hores/any" />
-          <button class="btn" onclick="genWord()">Generar Memòria .docx</button>
-          <p id="word-res"></p>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+          <h3 class="text-lg font-bold text-slate-900 mb-1">Generador Automàtic de Memòria Word (.docx)</h3>
+          <p class="text-sm text-slate-500 mb-5">Genera la memòria tècnica amb la teva plantilla oficial en 1 clic.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-5">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nom Hotel / Client</label><input id="m-nom" value="Hotel Prova" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Fitxa MITECO</label><input id="m-fitxa" value="TER030" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Potència inicial (kW)</label><input id="m-pi" type="number" value="75" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Potència final (kW)</label><input id="m-pf" type="number" value="22.5" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Hores anuals (h/any)</label><input id="m-h" type="number" value="4000" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" /></div>
+          </div>
+          <button onclick="genWord()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Generar Memòria .docx</button>
+          <p id="word-res" class="mt-3 text-sm font-semibold"></p>
         </div>
       </section>
 
+      <!-- OUTPUTS -->
       <section id="v-outputs" class="view hidden">
-        <div class="card">
-          <h3>Entregables Generats (<code>03-outputs/</code>)</h3>
-          <ul id="outputs-list"></ul>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+          <h3 class="text-lg font-bold text-slate-900 mb-4">Entregables Generats (<code>03-outputs/</code>)</h3>
+          <ul id="outputs-list" class="space-y-2 text-sm"></ul>
         </div>
       </section>
     </div>
   </main>
 
   <script>
+    lucide.createIcons();
+    const USERS = { aroa: '1234', soci: '1234' };
     const LINES = {
       CAEs: [
         { title: '1. Pre-viabilitat', desc: 'Comprovem que l\'actuació és posterior al 26/01/2023, sense ajuts FNEE, i calculem si surt rendible.', docs: ['Dades bàsiques (equips antics vs. nous)', 'Confirmació absència ajuts FNEE', 'Conveni CAE signat'] },
@@ -183,146 +229,92 @@
       ]
     };
 
-    let currentLine = 'CAEs';
-    let currentStage = 0;
-    let checkedDocs = {};
-    let activeExp = null;
-    let allExpedients = [];
-
-    const USERS = { aroa: '1234', soci: '1234' };
+    let currentLine = 'CAEs', currentStage = 0, checkedDocs = {}, activeExp = null, allExpedients = [];
 
     function login() {
       const u = document.getElementById('u').value.trim().toLowerCase();
       const p = document.getElementById('p').value;
       const err = document.getElementById('login-err');
-      if (!USERS[u] || USERS[u] !== p) {
-        err.style.display = 'block';
-        return;
-      }
-      err.style.display = 'none';
+      if (!USERS[u] || USERS[u] !== p) { err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
       document.getElementById('login-box').classList.add('hidden');
+      document.getElementById('sidebar').classList.remove('hidden');
+      document.getElementById('sidebar').classList.add('flex');
       document.getElementById('app-box').classList.remove('hidden');
-      document.getElementById('user-info').textContent = '👤 ' + u;
-      loadExpedients();
-      loadOutputs();
+      document.getElementById('user-info').textContent = u;
+      loadExpedients(); loadOutputs();
     }
 
     function logout() {
       document.getElementById('app-box').classList.add('hidden');
+      document.getElementById('sidebar').classList.add('hidden');
+      document.getElementById('sidebar').classList.remove('flex');
       document.getElementById('login-box').classList.remove('hidden');
-      document.getElementById('user-info').textContent = '';
     }
 
     function showView(id, btn) {
       document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
       document.getElementById(id).classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      document.getElementById('page-title').textContent = btn ? btn.textContent.trim() : 'Oficina Tècnica';
-    }
-
-    function openLine(line, btn) {
-      activeExp = null;
-      currentLine = line;
-      currentStage = 0;
-      checkedDocs = {};
-      showView('v-linia', btn);
-      renderStage();
-    }
-
-    function changeLine(line) {
-      currentLine = line;
-      currentStage = 0;
-      renderStage();
+      document.querySelectorAll('.nav-btn').forEach(b => b.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white mb-1 transition');
+      if (btn) {
+        btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-800/80 text-white mb-1 transition';
+        document.getElementById('page-title').textContent = btn.textContent.trim();
+      }
     }
 
     function calcPercent(line, docsObj) {
       const stages = LINES[line] || LINES.CAEs;
       let total = 0, done = 0;
-      stages.forEach((s, si) => s.docs.forEach((_, di) => {
-        total++;
-        if (docsObj && docsObj[`${line}-${si}-${di}`]) done++;
-      }));
+      stages.forEach((s, si) => s.docs.forEach((_, di) => { total++; if (docsObj && docsObj[`${line}-${si}-${di}`]) done++; }));
       return total ? Math.round((done / total) * 100) : 0;
     }
 
     function renderStage() {
-      const stages = LINES[currentLine];
-      const st = stages[currentStage];
+      const stages = LINES[currentLine], st = stages[currentStage];
       document.getElementById('line-badge').textContent = currentLine === 'FV' ? '☀️ Línia: Legalització FV' : '⚡ Línia: CAEs (MITECO)';
-      document.getElementById('exp-pct').textContent = calcPercent(currentLine, checkedDocs) + '% completat';
       document.getElementById('steps-bar').innerHTML = stages.map((s, i) =>
-        `<span class="step-pill ${i === currentStage ? 'current' : (i < currentStage ? 'done' : '')}">${s.title}</span>`
+        `<span class="px-3 py-1 rounded-full text-xs font-semibold ${i === currentStage ? 'bg-slate-900 text-white' : (i < currentStage ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500')}">${s.title}</span>`
       ).join('');
       document.getElementById('stage-title').textContent = st.title;
       document.getElementById('stage-desc').textContent = st.desc;
-
       const keyPrefix = `${currentLine}-${currentStage}-`;
       document.getElementById('stage-docs').innerHTML = st.docs.map((d, i) => {
         const k = keyPrefix + i;
-        const chk = checkedDocs[k] ? 'checked' : '';
-        return `<label class="chk-item"><input type="checkbox" ${chk} onchange="toggleDoc('${k}', this.checked)"> <span>${d}</span></label>`;
+        return `<label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer transition"><input type="checkbox" ${checkedDocs[k] ? 'checked' : ''} onchange="toggleDoc('${k}', this.checked)" class="w-4 h-4 accent-emerald-600 rounded"><span class="text-sm font-medium text-slate-800">${d}</span></label>`;
       }).join('');
       document.getElementById('upload-status').textContent = '';
       updateStageControls();
       loadStageFiles();
     }
 
-    async function saveExpedientState() {
-      if (!activeExp) return;
-      const stages = LINES[currentLine];
-      const st = stages[currentStage];
-      const allDone = st.docs.every((_, i) => checkedDocs[`${currentLine}-${currentStage}-${i}`]);
-      activeExp.stage = currentStage;
-      activeExp.checkedDocs = checkedDocs;
-      activeExp.fase = st.title;
-      activeExp.semafor = (currentStage === stages.length - 1 && allDone) ? 'APTE' : 'PENDENT';
-      await fetch('/api/expedients/update', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          id: activeExp.id,
-          stage: activeExp.stage,
-          checkedDocs: activeExp.checkedDocs,
-          fase: activeExp.fase,
-          semafor: activeExp.semafor
-        })
-      });
-      loadExpedients();
-    }
-
-    function toggleDoc(k, val) {
-      checkedDocs[k] = val;
-      updateStageControls();
-      saveExpedientState();
-    }
-
     function updateStageControls() {
-      const stages = LINES[currentLine];
-      const st = stages[currentStage];
+      const stages = LINES[currentLine], st = stages[currentStage];
       const doneCount = st.docs.filter((_, i) => checkedDocs[`${currentLine}-${currentStage}-${i}`]).length;
       const allDone = doneCount === st.docs.length;
       const badge = document.getElementById('stage-semafor');
-      if (allDone) {
-        badge.textContent = '🟢 Etapa Completa';
-        badge.className = 'badge go';
-      } else if (doneCount > 0) {
-        badge.textContent = `🟡 A mitges (${doneCount}/${st.docs.length})`;
-        badge.className = 'badge warn';
-      } else {
-        badge.textContent = '🔴 Falten documents';
-        badge.className = 'badge stop';
-      }
+      if (allDone) { badge.textContent = '🟢 Etapa Completa'; badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800'; }
+      else if (doneCount > 0) { badge.textContent = `🟡 A mitges (${doneCount}/${st.docs.length})`; badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800'; }
+      else { badge.textContent = '🔴 Falten documents'; badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800'; }
       document.getElementById('exp-pct').textContent = calcPercent(currentLine, checkedDocs) + '% completat';
       document.getElementById('btn-prev').disabled = currentStage === 0;
       document.getElementById('btn-next').disabled = currentStage === stages.length - 1;
     }
 
-    function moveStage(delta) {
-      currentStage = Math.max(0, Math.min(LINES[currentLine].length - 1, currentStage + delta));
-      renderStage();
-      saveExpedientState();
+    async function saveExpedientState() {
+      if (!activeExp) return;
+      const stages = LINES[currentLine], st = stages[currentStage];
+      const allDone = st.docs.every((_, i) => checkedDocs[`${currentLine}-${currentStage}-${i}`]);
+      activeExp.stage = currentStage; activeExp.checkedDocs = checkedDocs; activeExp.fase = st.title;
+      activeExp.semafor = (currentStage === stages.length - 1 && allDone) ? 'APTE' : 'PENDENT';
+      await fetch('/api/expedients/update', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ id: activeExp.id, stage: activeExp.stage, checkedDocs: activeExp.checkedDocs, fase: activeExp.fase, semafor: activeExp.semafor })
+      });
+      loadExpedients();
     }
+
+    function toggleDoc(k, val) { checkedDocs[k] = val; updateStageControls(); saveExpedientState(); }
+    function moveStage(delta) { currentStage = Math.max(0, Math.min(LINES[currentLine].length - 1, currentStage + delta)); renderStage(); saveExpedientState(); }
 
     function openExpedient(id) {
       activeExp = allExpedients.find(e => e.id === id);
@@ -331,7 +323,7 @@
       currentStage = activeExp.stage || 0;
       checkedDocs = activeExp.checkedDocs || {};
       showView('v-linia', null);
-      document.getElementById('page-title').textContent = 'Expedient: ' + activeExp.nom;
+      document.getElementById('page-title').textContent = activeExp.nom;
       renderStage();
     }
 
@@ -339,34 +331,24 @@
       const expId = activeExp ? activeExp.id : currentLine;
       const r = await fetch(`/api/files?expedient=${expId}&stage=${currentStage}`);
       const d = await r.json();
-      const ul = document.getElementById('stage-files-list');
-      ul.innerHTML = d.files.length
-        ? d.files.map(f => `<li style="margin-bottom:4px;">📄 ${f} <button class="btn btn-sec" style="padding:2px 8px;font-size:11px;margin-left:6px;" onclick="deleteStageFile('${f.replace(/'/g, "\\'")}')">🗑️ Eliminar</button></li>`).join('')
-        : '<li style="color:#94a3b8;list-style:none;">Cap document pujat encara en aquesta etapa.</li>';
+      document.getElementById('stage-files-list').innerHTML = d.files.length
+        ? d.files.map(f => `<li class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-slate-200"><span>📄 ${f}</span><button onclick="deleteStageFile('${f.replace(/'/g, "\\'")}')" class="text-rose-600 hover:text-rose-800 font-semibold">🗑️ Eliminar</button></li>`).join('')
+        : '<li class="text-slate-400">Cap document pujat encara en aquesta etapa.</li>';
     }
 
     async function deleteStageFile(filename) {
       const expId = activeExp ? activeExp.id : currentLine;
-      await fetch('/api/files/delete', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ expedient: expId, stage: currentStage, filename })
-      });
+      await fetch('/api/files/delete', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ expedient: expId, stage: currentStage, filename }) });
       loadStageFiles();
     }
 
     async function uploadFile() {
-      const fileInput = document.getElementById('stage-file');
-      const file = fileInput.files[0];
+      const file = document.getElementById('stage-file').files[0];
       if (!file) return;
       const expId = activeExp ? activeExp.id : currentLine;
       const reader = new FileReader();
       reader.onload = async () => {
-        const r = await fetch('/api/upload', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({ expedient: expId, stage: currentStage, filename: file.name, content_base64: reader.result })
-        });
+        const r = await fetch('/api/upload', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ expedient: expId, stage: currentStage, filename: file.name, content_base64: reader.result }) });
         const d = await r.json();
         document.getElementById('upload-status').textContent = d.ok ? `✅ Pujat: ${file.name}` : '❌ Error pujant arxiu';
         loadStageFiles();
@@ -382,13 +364,14 @@
       document.getElementById('exp-body').innerHTML = d.expedients.map(e => {
         const line = e.linia === 'FV' || e.fitxa === 'FV-AUTO' ? 'FV' : 'CAEs';
         const pct = calcPercent(line, e.checkedDocs);
-        return `
-        <tr>
-          <td><strong>${e.nom}</strong><br><small style="color:#64748b">${e.notes || ''}</small></td>
-          <td>${e.linia}</td><td>${e.fitxa}</td><td>${e.fase}</td>
-          <td><strong>${pct}%</strong></td>
-          <td><span class="badge ${e.semafor === 'APTE' ? 'go' : 'warn'}">${e.semafor}</span></td>
-          <td><button class="btn" style="padding:6px 12px;font-size:12px;" onclick="openExpedient(${e.id})">Obrir →</button></td>
+        return `<tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3.5 px-3"><div class="font-bold text-slate-900">${e.nom}</div><div class="text-xs text-slate-400">${e.notes || ''}</div></td>
+          <td class="py-3.5 px-3 font-medium">${e.linia}</td>
+          <td class="py-3.5 px-3"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">${e.fitxa}</span></td>
+          <td class="py-3.5 px-3 text-slate-600">${e.fase}</td>
+          <td class="py-3.5 px-3"><div class="flex items-center gap-2"><div class="w-16 bg-slate-200 rounded-full h-1.5"><div class="bg-emerald-500 h-1.5 rounded-full" style="width:${pct}%"></div></div><span class="text-xs font-bold text-slate-700">${pct}%</span></div></td>
+          <td class="py-3.5 px-3"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${e.semafor === 'APTE' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${e.semafor}</span></td>
+          <td class="py-3.5 px-3 text-right"><button onclick="openExpedient(${e.id})" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">Obrir →</button></td>
         </tr>`;
       }).join('');
     }
@@ -396,24 +379,13 @@
     async function addExpedient() {
       const nom = document.getElementById('new-nom').value.trim();
       if (!nom) return;
-      await fetch('/api/expedients', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ nom, fitxa: document.getElementById('new-fitxa').value, notes: document.getElementById('new-notes').value })
-      });
-      document.getElementById('new-nom').value = '';
-      document.getElementById('new-notes').value = '';
+      await fetch('/api/expedients', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ nom, fitxa: document.getElementById('new-fitxa').value, notes: document.getElementById('new-notes').value }) });
+      document.getElementById('new-nom').value = ''; document.getElementById('new-notes').value = '';
       loadExpedients();
     }
 
     async function calcPre() {
-      const q = new URLSearchParams({
-        kwh: document.getElementById('kwh').value,
-        preu: document.getElementById('preu').value,
-        eng: document.getElementById('eng').value,
-        enac: document.getElementById('enac').value,
-        delegat: document.getElementById('delegat').value
-      });
+      const q = new URLSearchParams({ kwh: document.getElementById('kwh').value, preu: document.getElementById('preu').value, eng: document.getElementById('eng').value, enac: document.getElementById('enac').value, delegat: document.getElementById('delegat').value });
       const r = await fetch(`/api/previabilitat?${q.toString()}`);
       const d = await r.json();
       document.getElementById('pre-res').textContent = d.output;
@@ -422,27 +394,16 @@
     async function genWord() {
       const resEl = document.getElementById('word-res');
       resEl.textContent = 'Generant Word...';
-      const r = await fetch('/api/generar-memoria', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          nom: document.getElementById('m-nom').value, fitxa: document.getElementById('m-fitxa').value,
-          pi: document.getElementById('m-pi').value, pf: document.getElementById('m-pf').value, hores: document.getElementById('m-h').value
-        })
-      });
+      const r = await fetch('/api/generar-memoria', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ nom: document.getElementById('m-nom').value, fitxa: document.getElementById('m-fitxa').value, pi: document.getElementById('m-pi').value, pf: document.getElementById('m-pf').value, hores: document.getElementById('m-h').value }) });
       const d = await r.json();
-      if (d.ok) {
-        resEl.innerHTML = `✅ Generat: <a href="/outputs/${encodeURIComponent(d.file)}">${d.file}</a>`;
-        loadOutputs();
-      } else {
-        resEl.textContent = '❌ Error: ' + d.error;
-      }
+      if (d.ok) { resEl.innerHTML = `✅ Generat: <a href="/outputs/${encodeURIComponent(d.file)}" class="text-emerald-600 underline">${d.file}</a>`; loadOutputs(); }
+      else { resEl.textContent = '❌ Error: ' + d.error; }
     }
 
     async function loadOutputs() {
       const r = await fetch('/api/outputs');
       const d = await r.json();
-      document.getElementById('outputs-list').innerHTML = d.files.map(f => `<li><a href="/outputs/${encodeURIComponent(f)}">${f}</a></li>`).join('');
+      document.getElementById('outputs-list').innerHTML = d.files.map(f => `<li><a href="/outputs/${encodeURIComponent(f)}" class="text-emerald-700 hover:underline font-medium">📄 ${f}</a></li>`).join('');
     }
   </script>
 </body>
