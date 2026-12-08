@@ -7,6 +7,9 @@ import sys
 import urllib.parse
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import drive_sync
+
 ROOT = Path(__file__).resolve().parent.parent
 DASHBOARD_DIR = ROOT / "dashboard"
 INPUTS_DIR = ROOT / "01-inputs"
@@ -81,9 +84,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             qs = urllib.parse.parse_qs(parsed.query)
             exp_id = qs.get("expedient", ["general"])[0]
             stage = qs.get("stage", ["0"])[0]
+            drive_files = drive_sync.list_drive_files(exp_id, stage)
+            if drive_files is not None:
+                self._send_json({"files": sorted(drive_files), "storage": "drive"})
+                return
             target_dir = INPUTS_DIR / f"exp_{exp_id}" / f"etapa_{stage}"
             files = [f.name for f in sorted(target_dir.iterdir()) if f.is_file()] if target_dir.exists() else []
-            self._send_json({"files": files})
+            self._send_json({"files": files, "storage": "local"})
             return
 
         if parsed.path.startswith("/outputs/"):
@@ -156,11 +163,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             b64 = data.get("content_base64", "")
             if "," in b64:
                 b64 = b64.split(",", 1)[1]
+            raw_bytes = base64.b64decode(b64)
             dest_dir = INPUTS_DIR / f"exp_{exp_id}" / f"etapa_{stage}"
             dest_dir.mkdir(parents=True, exist_ok=True)
-            dest_file = dest_dir / filename
-            dest_file.write_bytes(base64.b64decode(b64))
-            self._send_json({"ok": True, "saved": f"exp_{exp_id}/etapa_{stage}/{filename}"})
+            (dest_dir / filename).write_bytes(raw_bytes)
+            uploaded_drive = drive_sync.upload_to_drive(exp_id, stage, filename, raw_bytes)
+            self._send_json({"ok": True, "saved": f"exp_{exp_id}/etapa_{stage}/{filename}", "drive": uploaded_drive})
             return
 
         if parsed.path == "/api/generar-memoria":
