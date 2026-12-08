@@ -1,9 +1,15 @@
 import json
 import os
+import unicodedata
 import urllib.parse
 import urllib.request
 
 BUCKET = "expedients"
+
+
+def _safe_name(name: str) -> str:
+    norm = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
+    return norm.replace(" ", "_") or "document.bin"
 
 
 def _cfg():
@@ -26,7 +32,7 @@ def upload_file(exp_id: str, stage: str, filename: str, raw_bytes: bytes) -> boo
     if not url:
         return False
     try:
-        path = urllib.parse.quote(f"exp_{exp_id}/etapa_{stage}/{filename}")
+        path = urllib.parse.quote(f"exp_{exp_id}/etapa_{stage}/{_safe_name(filename)}")
         _req("POST", f"{url}/storage/v1/object/{BUCKET}/{path}", key, raw_bytes, "application/octet-stream")
         return True
     except Exception:
