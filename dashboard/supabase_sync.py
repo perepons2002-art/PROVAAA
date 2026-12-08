@@ -68,8 +68,8 @@ def delete_file(exp_id: str, stage: str, filename: str) -> bool:
     if not url:
         return False
     try:
-        path = urllib.parse.quote(f"exp_{exp_id}/etapa_{stage}/{filename}")
-        _req("DELETE", f"{url}/storage/v1/object/{BUCKET}/{path}", key)
+        payload = json.dumps({"prefixes": [f"exp_{exp_id}/etapa_{stage}/{filename}"]}).encode("utf-8")
+        _req("DELETE", f"{url}/storage/v1/object/{BUCKET}", key, payload)
         return True
     except Exception:
         return False
