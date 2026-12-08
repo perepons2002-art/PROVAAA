@@ -84,10 +84,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             qs = urllib.parse.parse_qs(parsed.query)
             exp_id = qs.get("expedient", ["general"])[0]
             stage = qs.get("stage", ["0"])[0]
-            drive_files = drive_sync.list_drive_files(exp_id, stage)
-            if drive_files is not None:
-                self._send_json({"files": sorted(drive_files), "storage": "drive"})
-                return
             target_dir = INPUTS_DIR / f"exp_{exp_id}" / f"etapa_{stage}"
             files = [f.name for f in sorted(target_dir.iterdir()) if f.is_file()] if target_dir.exists() else []
             self._send_json({"files": files, "storage": "local"})
