@@ -30,23 +30,29 @@ def _get_or_create_folder(service, name: str, parent_id: str) -> str:
 
 
 def upload_to_drive(exp_id: str, stage: str, filename: str, raw_bytes: bytes) -> bool:
-    service, root_id = get_service()
-    if not service:
+    try:
+        service, root_id = get_service()
+        if not service:
+            return False
+        exp_folder = _get_or_create_folder(service, f"exp_{exp_id}", root_id)
+        stage_folder = _get_or_create_folder(service, f"etapa_{stage}", exp_folder)
+        media = MediaIoBaseUpload(io.BytesIO(raw_bytes), mimetype="application/octet-stream", resumable=False)
+        meta = {"name": filename, "parents": [stage_folder]}
+        service.files().create(body=meta, media_body=media, fields="id").execute()
+        return True
+    except Exception:
         return False
-    exp_folder = _get_or_create_folder(service, f"exp_{exp_id}", root_id)
-    stage_folder = _get_or_create_folder(service, f"etapa_{stage}", exp_folder)
-    media = MediaIoBaseUpload(io.BytesIO(raw_bytes), mimetype="application/octet-stream", resumable=False)
-    meta = {"name": filename, "parents": [stage_folder]}
-    service.files().create(body=meta, media_body=media, fields="id").execute()
-    return True
 
 
 def list_drive_files(exp_id: str, stage: str) -> list[str] | None:
-    service, root_id = get_service()
-    if not service:
+    try:
+        service, root_id = get_service()
+        if not service:
+            return None
+        exp_folder = _get_or_create_folder(service, f"exp_{exp_id}", root_id)
+        stage_folder = _get_or_create_folder(service, f"etapa_{stage}", exp_folder)
+        q = f"'{stage_folder}' in parents and trashed=false"
+        res = service.files().list(q=q, fields="files(id, name)").execute()
+        return [f["name"] for f in res.get("files", [])]
+    except Exception:
         return None
-    exp_folder = _get_or_create_folder(service, f"exp_{exp_id}", root_id)
-    stage_folder = _get_or_create_folder(service, f"etapa_{stage}", exp_folder)
-    q = f"'{stage_folder}' in parents and trashed=false"
-    res = service.files().list(q=q, fields="files(id, name)").execute()
-    return [f["name"] for f in res.get("files", [])]
