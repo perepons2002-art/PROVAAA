@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import drive_sync
+import supabase_sync
 
 ROOT = Path(__file__).resolve().parent.parent
 DASHBOARD_DIR = ROOT / "dashboard"
@@ -84,9 +85,31 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             qs = urllib.parse.parse_qs(parsed.query)
             exp_id = qs.get("expedient", ["general"])[0]
             stage = qs.get("stage", ["0"])[0]
+            sb_files = supabase_sync.list_files(exp_id, stage)
+            if sb_files is not None:
+                self._send_json({"files": sb_files, "storage": "supabase"})
+                return
             target_dir = INPUTS_DIR / f"exp_{exp_id}" / f"etapa_{stage}"
             files = [f.name for f in sorted(target_dir.iterdir()) if f.is_file()] if target_dir.exists() else []
             self._send_json({"files": files, "storage": "local"})
+            return
+
+        if parsed.path == "/api/download":
+            qs = urllib.parse.parse_qs(parsed.query)
+            exp_id = qs.get("expedient", ["general"])[0]
+            stage = qs.get("stage", ["0"])[0]
+            fname = Path(qs.get("filename", [""])[0]).name
+            raw = supabase_sync.download_file(exp_id, stage, fname)
+            if raw is None:
+                fpath = INPUTS_DIR / f"exp_{exp_id}" / f"etapa_{stage}" / fname
+                raw = fpath.read_bytes() if fpath.exists() and fpath.is_file() else None
+            if raw is not None:
+                self.send_response(200)
+                self.send_header("Content-Disposition", f'attachment; filename="{fname}"')
+                self.end_headers()
+                self.wfile.write(raw)
+                return
+            self.send_error(404)
             return
 
         if parsed.path.startswith("/outputs/"):
@@ -144,12 +167,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             exp_id = str(data.get("expedient", "general"))
             stage = str(data.get("stage", "0"))
             filename = Path(data.get("filename", "")).name
+            ok_sb = supabase_sync.delete_file(exp_id, stage, filename)
             target = INPUTS_DIR / f"exp_{exp_id}" / f"etapa_{stage}" / filename
+            ok_loc = False
             if target.exists() and target.is_file():
                 target.unlink()
-                self._send_json({"ok": True})
-            else:
-                self._send_json({"ok": False, "error": "Fitxer no trobat"})
+                ok_loc = True
+            self._send_json({"ok": ok_sb or ok_loc})
             return
 
         if parsed.path == "/api/upload":
@@ -160,11 +184,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if "," in b64:
                 b64 = b64.split(",", 1)[1]
             raw_bytes = base64.b64decode(b64)
+            ok_sb = supabase_sync.upload_file(exp_id, stage, filename, raw_bytes)
             dest_dir = INPUTS_DIR / f"exp_{exp_id}" / f"etapa_{stage}"
             dest_dir.mkdir(parents=True, exist_ok=True)
             (dest_dir / filename).write_bytes(raw_bytes)
-            uploaded_drive = drive_sync.upload_to_drive(exp_id, stage, filename, raw_bytes)
-            self._send_json({"ok": True, "saved": f"exp_{exp_id}/etapa_{stage}/{filename}", "drive": uploaded_drive})
+            self._send_json({"ok": True, "saved": f"exp_{exp_id}/etapa_{stage}/{filename}", "supabase": ok_sb})
             return
 
         if parsed.path == "/api/generar-memoria":

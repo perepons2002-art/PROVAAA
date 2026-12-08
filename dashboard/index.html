@@ -332,7 +332,7 @@
       const r = await fetch(`/api/files?expedient=${expId}&stage=${currentStage}`);
       const d = await r.json();
       document.getElementById('stage-files-list').innerHTML = d.files.length
-        ? d.files.map(f => `<li class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-slate-200"><span>📄 ${f}</span><button onclick="deleteStageFile('${f.replace(/'/g, "\\'")}')" class="text-rose-600 hover:text-rose-800 font-semibold">🗑️ Eliminar</button></li>`).join('')
+        ? d.files.map(f => `<li class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-slate-200"><span>📄 ${f}</span><div class="flex gap-3"><a href="/api/download?expedient=${expId}&stage=${currentStage}&filename=${encodeURIComponent(f)}" class="text-emerald-600 hover:text-emerald-800 font-semibold">⬇️ Descarregar</a><button onclick="deleteStageFile('${f.replace(/'/g, "\\'")}')" class="text-rose-600 hover:text-rose-800 font-semibold">🗑️ Eliminar</button></div></li>`).join('')
         : '<li class="text-slate-400">Cap document pujat encara en aquesta etapa.</li>';
     }
 
