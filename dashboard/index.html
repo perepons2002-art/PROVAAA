@@ -48,7 +48,7 @@
     </div>
 
     <div class="border-t border-slate-800 pt-4 px-2 space-y-2">
-      <div class="text-[11px] text-slate-500">Versió: 09/12/2026 22:05</div>
+      <div class="text-[11px] text-slate-500">Versió: 09/12/2026 22:08</div>
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2 text-xs text-slate-400">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -550,9 +550,14 @@
     }
 
     async function loadTasques() {
-      const r = await fetch('/api/tasques');
-      const d = await r.json();
-      const tasques = d.tasques || [];
+      let tasques = [];
+      try {
+        const r = await fetch('/api/tasques');
+        const d = await r.json();
+        tasques = d.tasques || [];
+      } catch (e) {
+        tasques = [];
+      }
       const now = new Date();
       const avui = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
