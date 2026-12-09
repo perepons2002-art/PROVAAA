@@ -18,8 +18,20 @@ DASHBOARD_DIR = ROOT / "dashboard"
 INPUTS_DIR = ROOT / "01-inputs"
 OUTPUTS_DIR = ROOT / "03-outputs"
 EXPEDIENTS_FILE = DASHBOARD_DIR / "expedients.json"
+TASQUES_FILE = DASHBOARD_DIR / "tasques.json"
 
 JOBS: dict[str, dict] = {}
+
+DEFAULT_TASQUES = [
+    {"id": 1, "titol": "Revisió fi d'obra Hotel Costa Brava", "responsable": "aroa", "data_limit": "2026-12-20", "tipus": "Fi d'obra", "feta": False},
+    {"id": 2, "titol": "Enviar paquet ENAC Cas 4", "responsable": "soci", "data_limit": "2026-12-15", "tipus": "Entrega ENAC", "feta": False},
+]
+
+
+def llegir_tasques() -> list:
+    if not TASQUES_FILE.exists():
+        TASQUES_FILE.write_text(json.dumps(DEFAULT_TASQUES, indent=2, ensure_ascii=False), encoding="utf-8")
+    return json.loads(TASQUES_FILE.read_text(encoding="utf-8"))
 
 DEFAULT_EXPEDIENTS = [
     {
@@ -196,8 +208,39 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._send_json(out)
             return
 
+        if parsed.path == "/api/tasques":
+            tasques = llegir_tasques()
+            nova = {
+                "id": max([t["id"] for t in tasques], default=0) + 1,
+                "titol": data.get("titol", "Nova tasca"),
+                "responsable": data.get("responsable", "aroa"),
+                "data_limit": data.get("data_limit", "2026-12-31"),
+                "tipus": data.get("tipus", "Legalització"),
+                "feta": False,
+            }
+            tasques.append(nova)
+            TASQUES_FILE.write_text(json.dumps(tasques, indent=2, ensure_ascii=False), encoding="utf-8")
+            self._send_json({"ok": True, "tasca": nova})
+            return
+
+        if parsed.path == "/api/tasques/toggle":
+            tasques = llegir_tasques()
+            tid = data.get("id")
+            for t in tasques:
+                if t["id"] == tid:
+                    t["feta"] = not t.get("feta", False)
+                    TASQUES_FILE.write_text(json.dumps(tasques, indent=2, ensure_ascii=False), encoding="utf-8")
+                    self._send_json({"ok": True})
+                    return
+            self._send_json({"ok": False})
+            return
+
         if parsed.path == "/api/expedients":
             self._send_json({"expedients": llegir_expedients()})
+            return
+
+        if parsed.path == "/api/tasques":
+            self._send_json({"tasques": llegir_tasques()})
             return
 
         if parsed.path == "/api/files":
@@ -270,6 +313,33 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             t = threading.Thread(target=_run_generate_job, args=(jid, str(data.get("id", "1")), data), daemon=True)
             t.start()
             self._send_json({"ok": True, "job_id": jid})
+            return
+
+        if parsed.path == "/api/tasques":
+            tasques = llegir_tasques()
+            nova = {
+                "id": max([t["id"] for t in tasques], default=0) + 1,
+                "titol": data.get("titol", "Nova tasca"),
+                "responsable": data.get("responsable", "aroa"),
+                "data_limit": data.get("data_limit", "2026-12-31"),
+                "tipus": data.get("tipus", "Legalització"),
+                "feta": False,
+            }
+            tasques.append(nova)
+            TASQUES_FILE.write_text(json.dumps(tasques, indent=2, ensure_ascii=False), encoding="utf-8")
+            self._send_json({"ok": True, "tasca": nova})
+            return
+
+        if parsed.path == "/api/tasques/toggle":
+            tasques = llegir_tasques()
+            tid = data.get("id")
+            for t in tasques:
+                if t["id"] == tid:
+                    t["feta"] = not t.get("feta", False)
+                    TASQUES_FILE.write_text(json.dumps(tasques, indent=2, ensure_ascii=False), encoding="utf-8")
+                    self._send_json({"ok": True})
+                    return
+            self._send_json({"ok": False})
             return
 
         if parsed.path == "/api/expedients":

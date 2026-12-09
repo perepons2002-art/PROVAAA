@@ -28,6 +28,12 @@
       <button onclick="showView('v-tauler', this)" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-800/80 text-white mb-1 transition">
         <i data-lucide="layout-dashboard" class="w-4 h-4 text-emerald-400"></i> Tauler d'Expedients
       </button>
+      <button onclick="showView('v-historial', this); loadHistorial();" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white mb-1 transition">
+        <i data-lucide="archive" class="w-4 h-4"></i> Historial Clients
+      </button>
+      <button onclick="showView('v-calendari', this); loadTasques();" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white mb-1 transition">
+        <i data-lucide="calendar" class="w-4 h-4"></i> Calendari i Feines
+      </button>
 
       <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-3 mt-6 mb-2">Eines Ràpides</div>
       <button onclick="showView('v-calc', this)" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-900 hover:text-white mb-1 transition">
@@ -42,7 +48,7 @@
     </div>
 
     <div class="border-t border-slate-800 pt-4 px-2 space-y-2">
-      <div class="text-[11px] text-slate-500">Versió: 09/12/2026 13:26</div>
+      <div class="text-[11px] text-slate-500">Versió: 09/12/2026 21:54</div>
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2 text-xs text-slate-400">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -248,6 +254,43 @@
         <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
           <h3 class="text-lg font-bold text-slate-900 mb-4">Entregables Generats (<code>03-outputs/</code>)</h3>
           <ul id="outputs-list" class="space-y-2 text-sm"></ul>
+        </div>
+      </section>
+
+      <!-- HISTORIAL CLIENTS -->
+      <section id="v-historial" class="view hidden">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Historial per Client i Any</h3>
+              <p class="text-xs text-slate-500">Consulta ràpida de tot el que s'ha tramitat per cada client.</p>
+            </div>
+            <input id="hist-filter" oninput="loadHistorial()" placeholder="Filtrar per client o any (ex. 2026)..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm w-64" />
+          </div>
+          <div id="hist-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- CALENDARI I FEINES -->
+      <section id="v-calendari" class="view hidden">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+          <h3 class="text-lg font-bold text-slate-900 mb-1">Calendari Compartit i Repartiment de Feines</h3>
+          <p class="text-xs text-slate-500 mb-4">Control de dates límit (fi d'obra, legalització, ENAC) i assignació entre Aroa i Soci.</p>
+          <div class="flex flex-wrap gap-2.5 mb-5">
+            <input id="t-titol" placeholder="Descripció de la tasca / entrega" class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+            <select id="t-resp" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="aroa">👤 Aroa</option>
+              <option value="soci">👤 Soci</option>
+            </select>
+            <select id="t-tipus" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+              <option value="Fi d'obra">Fi d'obra</option>
+              <option value="Legalització">Legalització</option>
+              <option value="Entrega ENAC">Entrega ENAC</option>
+            </select>
+            <input id="t-data" type="date" value="2026-12-20" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            <button onclick="addTasca()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">+ Afegir</button>
+          </div>
+          <div id="tasques-list" class="space-y-2.5"></div>
         </div>
       </section>
     </div>
@@ -470,6 +513,60 @@
       const r = await fetch('/api/outputs');
       const d = await r.json();
       document.getElementById('outputs-list').innerHTML = d.files.map(f => `<li><a href="/outputs/${encodeURIComponent(f)}" class="text-emerald-700 hover:underline font-medium">📄 ${f}</a></li>`).join('');
+    }
+
+    function loadHistorial() {
+      const q = (document.getElementById('hist-filter').value || '').toLowerCase();
+      const filtered = allExpedients.filter(e => (e.nom + ' ' + e.fitxa + ' 2026').toLowerCase().includes(q));
+      document.getElementById('hist-list').innerHTML = filtered.map(e => `
+        <div class="flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+          <div>
+            <div class="font-bold text-slate-900">${e.nom} <span class="text-xs font-normal text-slate-400">· Any 2026</span></div>
+            <div class="text-xs text-slate-500 mt-0.5">${e.linia} · ${e.fitxa} · ${e.fase}</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${e.semafor === 'APTE' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${e.semafor}</span>
+            <button onclick="openExpedient(${e.id})" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Obrir →</button>
+          </div>
+        </div>
+      `).join('') || '<p class="text-sm text-slate-400">Cap resultat.</p>';
+    }
+
+    async function loadTasques() {
+      const r = await fetch('/api/tasques');
+      const d = await r.json();
+      const avui = new Date();
+      document.getElementById('tasques-list').innerHTML = d.tasques.map(t => {
+        const diff = Math.ceil((new Date(t.data_limit) - avui) / 86400000);
+        const badge = t.feta ? 'bg-slate-100 text-slate-500' : (diff <= 7 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800');
+        const diesTxt = t.feta ? 'Feta' : (diff >= 0 ? `Falten ${diff} dies` : `Vençuda (${Math.abs(diff)}d)`);
+        return `<div class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 ${t.feta ? 'opacity-60 bg-slate-50' : 'bg-white'}">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" ${t.feta ? 'checked' : ''} onchange="toggleTasca(${t.id})" class="w-4 h-4 accent-emerald-600" />
+            <div>
+              <div class="font-semibold text-sm ${t.feta ? 'line-through text-slate-400' : 'text-slate-900'}">${t.titol}</div>
+              <div class="text-xs text-slate-500">👤 ${t.responsable} · ${t.tipus} · Límit: ${t.data_limit}</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badge}">${diesTxt}</span>
+        </div>`;
+      }).join('');
+    }
+
+    async function addTasca() {
+      const titol = document.getElementById('t-titol').value.trim();
+      if (!titol) return;
+      await fetch('/api/tasques', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ titol, responsable: document.getElementById('t-resp').value, tipus: document.getElementById('t-tipus').value, data_limit: document.getElementById('t-data').value })
+      });
+      document.getElementById('t-titol').value = '';
+      loadTasques();
+    }
+
+    async function toggleTasca(id) {
+      await fetch('/api/tasques/toggle', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id }) });
+      loadTasques();
     }
 
     function pollJob(jobId, onDone) {
