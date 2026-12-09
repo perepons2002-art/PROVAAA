@@ -48,7 +48,7 @@
     </div>
 
     <div class="border-t border-slate-800 pt-4 px-2 space-y-2">
-      <div class="text-[11px] text-slate-500">Versió: 09/12/2026 21:54</div>
+      <div class="text-[11px] text-slate-500">Versió: 09/12/2026 22:00</div>
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2 text-xs text-slate-400">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -290,6 +290,15 @@
             <input id="t-data" type="date" value="2026-12-20" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
             <button onclick="addTasca()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">+ Afegir</button>
           </div>
+          <div class="flex items-center justify-between mb-3">
+            <button onclick="changeMonth(-1)" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold hover:bg-slate-50">◀ Mes anterior</button>
+            <h4 id="cal-month-title" class="font-extrabold text-sm text-slate-900 capitalize"></h4>
+            <button onclick="changeMonth(1)" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold hover:bg-slate-50">Mes següent ▶</button>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 mb-1">
+            <div>Dl</div><div>Dm</div><div>Dc</div><div>Dj</div><div>Dv</div><div>Ds</div><div>Dg</div>
+          </div>
+          <div id="cal-grid" class="grid grid-cols-7 gap-1.5 mb-6"></div>
           <div id="tasques-list" class="space-y-2.5"></div>
         </div>
       </section>
@@ -532,14 +541,45 @@
       `).join('') || '<p class="text-sm text-slate-400">Cap resultat.</p>';
     }
 
+    let calDate = new Date();
+
+    function changeMonth(delta) {
+      calDate.setMonth(calDate.getMonth() + delta);
+      loadTasques();
+    }
+
     async function loadTasques() {
       const r = await fetch('/api/tasques');
       const d = await r.json();
-      const avui = new Date();
-      document.getElementById('tasques-list').innerHTML = d.tasques.map(t => {
-        const diff = Math.ceil((new Date(t.data_limit) - avui) / 86400000);
+      const tasques = d.tasques || [];
+      const now = new Date();
+      const avui = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      // Render Calendari Mensual
+      const y = calDate.getFullYear(), m = calDate.getMonth();
+      document.getElementById('cal-month-title').textContent = calDate.toLocaleDateString('ca-ES', { month: 'long', year: 'numeric' });
+      const firstDay = (new Date(y, m, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += '<div class="min-h-[72px] bg-slate-50/50 rounded-lg"></div>';
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayTasks = tasques.filter(t => t.data_limit === iso);
+        const isToday = avui.getFullYear() === y && avui.getMonth() === m && avui.getDate() === day;
+        cells += `<div class="min-h-[72px] p-1.5 rounded-lg border ${isToday ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-200 bg-white'} text-left">
+          <div class="text-[11px] font-bold ${isToday ? 'text-emerald-700' : 'text-slate-500'} mb-1">${day}</div>
+          ${dayTasks.map(t => `<div class="text-[10px] px-1.5 py-0.5 rounded mb-0.5 truncate font-semibold ${t.feta ? 'bg-slate-100 text-slate-400 line-through' : (t.responsable === 'aroa' ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800')}" title="${t.titol} (${t.responsable})">${t.titol}</div>`).join('')}
+        </div>`;
+      }
+      document.getElementById('cal-grid').innerHTML = cells;
+
+      // Render Llista amb comptador enrere
+      document.getElementById('tasques-list').innerHTML = tasques.map(t => {
+        const [ty, tm, td] = (t.data_limit || '2026-12-31').split('-').map(Number);
+        const target = new Date(ty, tm - 1, td);
+        const diff = Math.round((target - avui) / 86400000);
         const badge = t.feta ? 'bg-slate-100 text-slate-500' : (diff <= 7 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800');
-        const diesTxt = t.feta ? 'Feta' : (diff >= 0 ? `Falten ${diff} dies` : `Vençuda (${Math.abs(diff)}d)`);
+        const diesTxt = t.feta ? 'Feta' : (diff === 0 ? 'Avui!' : (diff > 0 ? `Falten ${diff} dies` : `Vençuda (${Math.abs(diff)}d)`));
         return `<div class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 ${t.feta ? 'opacity-60 bg-slate-50' : 'bg-white'}">
           <div class="flex items-center gap-3">
             <input type="checkbox" ${t.feta ? 'checked' : ''} onchange="toggleTasca(${t.id})" class="w-4 h-4 accent-emerald-600" />
