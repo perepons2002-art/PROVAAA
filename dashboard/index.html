@@ -48,7 +48,7 @@
     </div>
 
     <div class="border-t border-slate-800 pt-4 px-2 space-y-2">
-      <div class="text-[11px] text-slate-500">Versió: 09/12/2026 22:00</div>
+      <div class="text-[11px] text-slate-500">Versió: 09/12/2026 22:05</div>
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2 text-xs text-slate-400">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -290,15 +290,16 @@
             <input id="t-data" type="date" value="2026-12-20" class="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
             <button onclick="addTasca()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">+ Afegir</button>
           </div>
-          <div class="flex items-center justify-between mb-3">
-            <button onclick="changeMonth(-1)" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold hover:bg-slate-50">◀ Mes anterior</button>
-            <h4 id="cal-month-title" class="font-extrabold text-sm text-slate-900 capitalize"></h4>
-            <button onclick="changeMonth(1)" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold hover:bg-slate-50">Mes següent ▶</button>
+          <div class="flex items-center gap-3 mb-4">
+            <button onclick="calDate = new Date(); loadTasques();" class="px-3.5 py-1.5 rounded-full border border-slate-300 text-xs font-semibold hover:bg-slate-100">Avui</button>
+            <button onclick="changeMonth(-1)" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center font-bold text-slate-600">‹</button>
+            <button onclick="changeMonth(1)" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center font-bold text-slate-600">›</button>
+            <h4 id="cal-month-title" class="font-bold text-lg text-slate-800 capitalize ml-1">Desembre de 2026</h4>
           </div>
-          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 mb-1">
-            <div>Dl</div><div>Dm</div><div>Dc</div><div>Dj</div><div>Dv</div><div>Ds</div><div>Dg</div>
+          <div class="grid grid-cols-7 border-t border-l border-slate-200 text-center text-[11px] font-bold text-slate-500 bg-slate-50">
+            <div class="py-2 border-r border-slate-200">DL.</div><div class="py-2 border-r border-slate-200">DT.</div><div class="py-2 border-r border-slate-200">DC.</div><div class="py-2 border-r border-slate-200">DJ.</div><div class="py-2 border-r border-slate-200">DV.</div><div class="py-2 border-r border-slate-200">DS.</div><div class="py-2 border-r border-slate-200">DG.</div>
           </div>
-          <div id="cal-grid" class="grid grid-cols-7 gap-1.5 mb-6"></div>
+          <div id="cal-grid" class="grid grid-cols-7 border-l border-slate-200 mb-6"></div>
           <div id="tasques-list" class="space-y-2.5"></div>
         </div>
       </section>
@@ -561,14 +562,14 @@
       const firstDay = (new Date(y, m, 1).getDay() + 6) % 7;
       const daysInMonth = new Date(y, m + 1, 0).getDate();
       let cells = '';
-      for (let i = 0; i < firstDay; i++) cells += '<div class="min-h-[72px] bg-slate-50/50 rounded-lg"></div>';
+      for (let i = 0; i < firstDay; i++) cells += '<div class="min-h-[92px] border-r border-b border-slate-200 bg-slate-50/40"></div>';
       for (let day = 1; day <= daysInMonth; day++) {
         const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const dayTasks = tasques.filter(t => t.data_limit === iso);
         const isToday = avui.getFullYear() === y && avui.getMonth() === m && avui.getDate() === day;
-        cells += `<div class="min-h-[72px] p-1.5 rounded-lg border ${isToday ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-200 bg-white'} text-left">
-          <div class="text-[11px] font-bold ${isToday ? 'text-emerald-700' : 'text-slate-500'} mb-1">${day}</div>
-          ${dayTasks.map(t => `<div class="text-[10px] px-1.5 py-0.5 rounded mb-0.5 truncate font-semibold ${t.feta ? 'bg-slate-100 text-slate-400 line-through' : (t.responsable === 'aroa' ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800')}" title="${t.titol} (${t.responsable})">${t.titol}</div>`).join('')}
+        cells += `<div class="min-h-[92px] p-1.5 border-r border-b border-slate-200 bg-white text-left">
+          <div class="flex justify-center mb-1"><span class="w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold ${isToday ? 'bg-blue-600 text-white' : 'text-slate-700'}">${day}</span></div>
+          ${dayTasks.map(t => `<div class="text-[11px] px-1.5 py-0.5 rounded mb-0.5 truncate font-semibold ${t.feta ? 'bg-slate-100 text-slate-400 line-through' : (t.responsable === 'aroa' ? 'bg-sky-500 text-white' : 'bg-amber-500 text-white')}" title="${t.titol} (${t.responsable})">${t.titol}</div>`).join('')}
         </div>`;
       }
       document.getElementById('cal-grid').innerHTML = cells;
