@@ -48,7 +48,7 @@
     </div>
 
     <div class="border-t border-slate-800 pt-4 px-2 space-y-2">
-      <div class="text-[11px] text-slate-500">Versió: 09/12/2026 22:08</div>
+      <div class="text-[11px] text-slate-500">Versió: 09/12/2026 22:18</div>
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2 text-xs text-slate-400">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -549,15 +549,29 @@
       loadTasques();
     }
 
+    function getLocalTasques() {
+      const raw = localStorage.getItem('oficina_tasques');
+      if (raw) return JSON.parse(raw);
+      const def = [
+        { id: 1, titol: "Revisió fi d'obra Hotel Costa Brava", responsable: 'aroa', data_limit: '2026-12-20', tipus: "Fi d'obra", feta: false },
+        { id: 2, titol: 'Enviar paquet ENAC Cas 4', responsable: 'soci', data_limit: '2026-12-15', tipus: 'Entrega ENAC', feta: false }
+      ];
+      localStorage.setItem('oficina_tasques', JSON.stringify(def));
+      return def;
+    }
+
     async function loadTasques() {
-      let tasques = [];
+      let tasques = getLocalTasques();
       try {
         const r = await fetch('/api/tasques');
-        const d = await r.json();
-        tasques = d.tasques || [];
-      } catch (e) {
-        tasques = [];
-      }
+        if (r.ok) {
+          const d = await r.json();
+          if (d.tasques && d.tasques.length) {
+            tasques = d.tasques;
+            localStorage.setItem('oficina_tasques', JSON.stringify(tasques));
+          }
+        }
+      } catch (e) {}
       const now = new Date();
       const avui = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
@@ -602,17 +616,35 @@
     async function addTasca() {
       const titol = document.getElementById('t-titol').value.trim();
       if (!titol) return;
-      await fetch('/api/tasques', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ titol, responsable: document.getElementById('t-resp').value, tipus: document.getElementById('t-tipus').value, data_limit: document.getElementById('t-data').value })
-      });
+      const nova = {
+        id: Date.now(),
+        titol,
+        responsable: document.getElementById('t-resp').value,
+        tipus: document.getElementById('t-tipus').value,
+        data_limit: document.getElementById('t-data').value,
+        feta: false
+      };
+      const tasques = getLocalTasques();
+      tasques.push(nova);
+      localStorage.setItem('oficina_tasques', JSON.stringify(tasques));
       document.getElementById('t-titol').value = '';
       loadTasques();
+      try {
+        await fetch('/api/tasques', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(nova)
+        });
+      } catch (e) {}
     }
 
     async function toggleTasca(id) {
-      await fetch('/api/tasques/toggle', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id }) });
+      const tasques = getLocalTasques();
+      const t = tasques.find(x => x.id === id);
+      if (t) { t.feta = !t.feta; localStorage.setItem('oficina_tasques', JSON.stringify(tasques)); }
       loadTasques();
+      try {
+        await fetch('/api/tasques/toggle', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id }) });
+      } catch (e) {}
     }
 
     function pollJob(jobId, onDone) {
