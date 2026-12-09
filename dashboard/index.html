@@ -161,6 +161,44 @@
             <ul id="stage-files-list" class="text-left text-xs text-slate-600 mt-4 space-y-1.5"></ul>
           </div>
 
+          <!-- MOTOR D'AGENTS (2 BOTONS EXPLICITS + PROGRES BACKGROUND) -->
+          <div class="mt-6 p-5 rounded-2xl bg-slate-900 text-white">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h4 class="font-bold text-sm text-emerald-400">Execució d'Agents (en segon pla)</h4>
+                <p class="text-xs text-slate-400">1) Analitza els inputs pujats i revisa les dades · 2) Genera els entregables oficials</p>
+              </div>
+              <div class="flex gap-2">
+                <button id="btn-analyze" onclick="runAnalyzeJob()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold disabled:opacity-40 transition">🔍 Analitzar Inputs</button>
+                <button id="btn-generate" onclick="runGenerateJob()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold disabled:opacity-40 transition">⚡ Generar Entregables</button>
+              </div>
+            </div>
+
+            <div id="job-progress-box" class="hidden mb-4 bg-slate-800 p-3 rounded-xl">
+              <div class="flex justify-between text-xs mb-1.5">
+                <span id="job-step" class="font-semibold text-slate-200">Iniciant...</span>
+                <span id="job-time" class="text-emerald-400 font-bold">0s</span>
+              </div>
+              <div class="w-full bg-slate-700 rounded-full h-2">
+                <div id="job-bar" class="bg-emerald-400 h-2 rounded-full transition-all" style="width:10%"></div>
+              </div>
+            </div>
+
+            <div id="agent-form-box" class="hidden bg-slate-800/80 p-4 rounded-xl mb-3">
+              <div class="text-xs font-bold text-slate-300 mb-2">Dades extretes (revisa i corregeix abans de generar):</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-slate-900">
+                <input id="f-titular" placeholder="Titular" class="px-3 py-1.5 rounded-lg text-xs" />
+                <input id="f-fitxa" placeholder="Fitxa (TER030)" class="px-3 py-1.5 rounded-lg text-xs" />
+                <input id="f-pi" type="number" placeholder="Pi (kW)" class="px-3 py-1.5 rounded-lg text-xs" />
+                <input id="f-pf" type="number" placeholder="Pf (kW)" class="px-3 py-1.5 rounded-lg text-xs" />
+                <input id="f-hores" type="number" placeholder="Hores/any" class="px-3 py-1.5 rounded-lg text-xs" />
+              </div>
+              <div id="f-alerts" class="text-xs text-amber-300 mt-2"></div>
+            </div>
+
+            <div id="agent-outputs-box" class="hidden text-xs space-y-1.5"></div>
+          </div>
+
           <div class="flex justify-between mt-6 pt-4 border-t border-slate-100">
             <button id="btn-prev" onclick="moveStage(-1)" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40">← Enrere</button>
             <button id="btn-next" onclick="moveStage(1)" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 disabled:opacity-40">Endavant →</button>
@@ -404,6 +442,71 @@
       const r = await fetch('/api/outputs');
       const d = await r.json();
       document.getElementById('outputs-list').innerHTML = d.files.map(f => `<li><a href="/outputs/${encodeURIComponent(f)}" class="text-emerald-700 hover:underline font-medium">📄 ${f}</a></li>`).join('');
+    }
+
+    function pollJob(jobId, onDone) {
+      const box = document.getElementById('job-progress-box');
+      box.classList.remove('hidden');
+      document.getElementById('btn-analyze').disabled = true;
+      document.getElementById('btn-generate').disabled = true;
+      const timer = setInterval(async () => {
+        const r = await fetch(`/api/jobs?id=${jobId}`);
+        const j = await r.json();
+        document.getElementById('job-step').textContent = j.step || j.status;
+        document.getElementById('job-time').textContent = (j.elapsed_s || 0) + 's';
+        document.getElementById('job-bar').style.width = (j.progress || 10) + '%';
+        if (j.status === 'done' || j.status === 'error') {
+          clearInterval(timer);
+          document.getElementById('btn-analyze').disabled = false;
+          document.getElementById('btn-generate').disabled = false;
+          if (j.status === 'done') onDone(j.result);
+          else document.getElementById('job-step').textContent = '❌ Error: ' + j.error;
+        }
+      }, 1000);
+    }
+
+    async function runAnalyzeJob() {
+      const expId = activeExp ? activeExp.id : 1;
+      const r = await fetch('/api/jobs/analyze', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ id: expId, nom: activeExp ? activeExp.nom : 'Expedient', fitxa: activeExp ? activeExp.fitxa : 'TER030' })
+      });
+      const d = await r.json();
+      if (d.ok) {
+        pollJob(d.job_id, (res) => {
+          document.getElementById('agent-form-box').classList.remove('hidden');
+          document.getElementById('f-titular').value = res.titular;
+          document.getElementById('f-fitxa').value = res.fitxa;
+          document.getElementById('f-pi').value = res.pi;
+          document.getElementById('f-pf').value = res.pf;
+          document.getElementById('f-hores').value = res.hores;
+          document.getElementById('f-alerts').textContent = (res.alerts || []).join(' · ');
+        });
+      }
+    }
+
+    async function runGenerateJob() {
+      const expId = activeExp ? activeExp.id : 1;
+      const r = await fetch('/api/jobs/generate', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          id: expId,
+          titular: document.getElementById('f-titular').value || (activeExp ? activeExp.nom : 'Client'),
+          fitxa: document.getElementById('f-fitxa').value || 'TER030',
+          pi: document.getElementById('f-pi').value || 20,
+          pf: document.getElementById('f-pf').value || 10,
+          hores: document.getElementById('f-hores').value || 5000
+        })
+      });
+      const d = await r.json();
+      if (d.ok) {
+        pollJob(d.job_id, (res) => {
+          const outBox = document.getElementById('agent-outputs-box');
+          outBox.classList.remove('hidden');
+          outBox.innerHTML = '<div class="font-bold text-emerald-400 mb-1">Entregables llestos (desats a Supabase):</div>' +
+            res.files.map(f => `<div><a href="/api/download?expedient=${expId}&stage=outputs&filename=${encodeURIComponent(f)}" class="text-sky-300 hover:underline">⬇️ ${f}</a></div>`).join('');
+        });
+      }
     }
   </script>
 </body>
