@@ -48,7 +48,7 @@
     </div>
 
     <div class="border-t border-slate-800 pt-4 px-2 space-y-2">
-      <div class="text-[11px] text-slate-500">Versió: 09/12/2026 22:18</div>
+      <div class="text-[11px] text-slate-500">Versió: 09/12/2026 22:21</div>
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2 text-xs text-slate-400">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -608,7 +608,10 @@
               <div class="text-xs text-slate-500">👤 ${t.responsable} · ${t.tipus} · Límit: ${t.data_limit}</div>
             </div>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badge}">${diesTxt}</span>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badge}">${diesTxt}</span>
+            <button onclick="deleteTasca(${t.id})" class="text-xs text-rose-500 hover:text-rose-700 font-bold px-1.5" title="Eliminar tasca">🗑️</button>
+          </div>
         </div>`;
       }).join('');
     }
@@ -644,6 +647,15 @@
       loadTasques();
       try {
         await fetch('/api/tasques/toggle', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id }) });
+      } catch (e) {}
+    }
+
+    async function deleteTasca(id) {
+      const tasques = getLocalTasques().filter(x => x.id !== id);
+      localStorage.setItem('oficina_tasques', JSON.stringify(tasques));
+      loadTasques();
+      try {
+        await fetch('/api/tasques/delete', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id }) });
       } catch (e) {}
     }
 

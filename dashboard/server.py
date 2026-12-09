@@ -235,6 +235,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._send_json({"ok": False})
             return
 
+        if parsed.path == "/api/tasques/delete":
+            tasques = [t for t in llegir_tasques() if t["id"] != data.get("id")]
+            TASQUES_FILE.write_text(json.dumps(tasques, indent=2, ensure_ascii=False), encoding="utf-8")
+            self._send_json({"ok": True})
+            return
+
         if parsed.path == "/api/expedients":
             self._send_json({"expedients": llegir_expedients()})
             return
@@ -340,6 +346,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     self._send_json({"ok": True})
                     return
             self._send_json({"ok": False})
+            return
+
+        if parsed.path == "/api/tasques/delete":
+            tasques = [t for t in llegir_tasques() if t["id"] != data.get("id")]
+            TASQUES_FILE.write_text(json.dumps(tasques, indent=2, ensure_ascii=False), encoding="utf-8")
+            self._send_json({"ok": True})
             return
 
         if parsed.path == "/api/expedients":
