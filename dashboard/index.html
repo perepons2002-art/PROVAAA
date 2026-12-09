@@ -362,6 +362,28 @@
       checkedDocs = activeExp.checkedDocs || {};
       showView('v-linia', null);
       document.getElementById('page-title').textContent = activeExp.nom;
+      document.getElementById('job-progress-box').classList.add('hidden');
+      const formBox = document.getElementById('agent-form-box');
+      const outBox = document.getElementById('agent-outputs-box');
+      if (activeExp.agentData) {
+        formBox.classList.remove('hidden');
+        document.getElementById('f-titular').value = activeExp.agentData.titular || activeExp.nom;
+        document.getElementById('f-fitxa').value = activeExp.agentData.fitxa || activeExp.fitxa;
+        document.getElementById('f-pi').value = activeExp.agentData.pi ?? 20;
+        document.getElementById('f-pf').value = activeExp.agentData.pf ?? 10;
+        document.getElementById('f-hores').value = activeExp.agentData.hores ?? 5000;
+        document.getElementById('f-alerts').textContent = (activeExp.agentData.alerts || []).join(' · ');
+      } else {
+        formBox.classList.add('hidden');
+      }
+      if (activeExp.agentOutputs && activeExp.agentOutputs.length) {
+        outBox.classList.remove('hidden');
+        outBox.innerHTML = '<div class="font-bold text-emerald-400 mb-1">Entregables llestos (desats a Supabase):</div>' +
+          activeExp.agentOutputs.map(f => `<div><a href="/api/download?expedient=${activeExp.id}&stage=outputs&filename=${encodeURIComponent(f)}" class="text-sky-300 hover:underline">⬇️ ${f}</a></div>`).join('');
+      } else {
+        outBox.classList.add('hidden');
+        outBox.innerHTML = '';
+      }
       renderStage();
     }
 

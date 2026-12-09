@@ -68,18 +68,25 @@ def _run_analyze_job(job_id: str, exp_id: str, exp_nom: str, fitxa: str):
             alerts.append("No s'han trobat fitxers pujats encara en aquest expedient.")
         else:
             alerts.append(f"Detectats {len(all_files)} fitxer(s) a l'expedient.")
+        res_data = {
+            "titular": exp_nom,
+            "fitxa": fitxa or "TER030",
+            "pi": 20.0,
+            "pf": 10.0,
+            "hores": 5000,
+            "alerts": alerts,
+        }
+        exps = llegir_expedients()
+        for e in exps:
+            if str(e["id"]) == str(exp_id):
+                e["agentData"] = res_data
+                EXPEDIENTS_FILE.write_text(json.dumps(exps, indent=2, ensure_ascii=False), encoding="utf-8")
+                break
         JOBS[job_id].update({
             "status": "done",
             "progress": 100,
             "step": "Anàlisi completada",
-            "result": {
-                "titular": exp_nom,
-                "fitxa": fitxa or "TER030",
-                "pi": 20.0,
-                "pf": 10.0,
-                "hores": 5000,
-                "alerts": alerts,
-            },
+            "result": res_data,
         })
     except Exception as e:
         JOBS[job_id].update({"status": "error", "error": str(e)})
@@ -133,11 +140,19 @@ def _run_generate_job(job_id: str, exp_id: str, payload: dict):
         )
         supabase_sync.upload_file(exp_id, "outputs", enac_name, enac_path.read_bytes())
 
+        out_files = [csv_name, docx_name, enac_name]
+        exps = llegir_expedients()
+        for e in exps:
+            if str(e["id"]) == str(exp_id):
+                e["agentData"] = {"titular": nom, "fitxa": fitxa, "pi": pi, "pf": pf, "hores": hores, "alerts": []}
+                e["agentOutputs"] = out_files
+                EXPEDIENTS_FILE.write_text(json.dumps(exps, indent=2, ensure_ascii=False), encoding="utf-8")
+                break
         JOBS[job_id].update({
             "status": "done",
             "progress": 100,
             "step": "Entregables generats i desats a Supabase",
-            "result": {"files": [csv_name, docx_name, enac_name]},
+            "result": {"files": out_files},
         })
     except Exception as e:
         JOBS[job_id].update({"status": "error", "error": str(e)})
