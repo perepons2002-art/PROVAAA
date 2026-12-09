@@ -41,12 +41,15 @@
       </button>
     </div>
 
-    <div class="border-t border-slate-800 pt-4 px-2 flex items-center justify-between">
-      <div class="flex items-center gap-2 text-xs text-slate-400">
-        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span id="user-info" class="font-semibold text-slate-200"></span>
+    <div class="border-t border-slate-800 pt-4 px-2 space-y-2">
+      <div class="text-[11px] text-slate-500">Versió: 09/12/2026 13:26</div>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 text-xs text-slate-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="user-info" class="font-semibold text-slate-200"></span>
+        </div>
+        <button onclick="logout()" class="text-xs text-slate-400 hover:text-rose-400 font-medium transition">Sortir</button>
       </div>
-      <button onclick="logout()" class="text-xs text-slate-400 hover:text-rose-400 font-medium transition">Sortir</button>
     </div>
   </aside>
 
@@ -378,12 +381,15 @@
       }
       if (activeExp.agentOutputs && activeExp.agentOutputs.length) {
         outBox.classList.remove('hidden');
-        outBox.innerHTML = '<div class="font-bold text-emerald-400 mb-1">Entregables llestos (desats a Supabase):</div>' +
+        const tsGen = activeExp.lastGenerateAt ? ` (${activeExp.lastGenerateAt})` : '';
+        outBox.innerHTML = `<div class="font-bold text-emerald-400 mb-1">Entregables llestos${tsGen}:</div>` +
           activeExp.agentOutputs.map(f => `<div><a href="/api/download?expedient=${activeExp.id}&stage=outputs&filename=${encodeURIComponent(f)}" class="text-sky-300 hover:underline">⬇️ ${f}</a></div>`).join('');
       } else {
         outBox.classList.add('hidden');
         outBox.innerHTML = '';
       }
+      document.getElementById('btn-analyze').textContent = activeExp.agentData ? '🔍 Tornar a Analitzar' : '🔍 Analitzar Inputs';
+      document.getElementById('btn-generate').textContent = (activeExp.agentOutputs && activeExp.agentOutputs.length) ? '⚡ Tornar a Generar' : '⚡ Generar Entregables';
       renderStage();
     }
 
@@ -503,6 +509,8 @@
           document.getElementById('f-pf').value = res.pf;
           document.getElementById('f-hores').value = res.hores;
           document.getElementById('f-alerts').textContent = (res.alerts || []).join(' · ');
+          document.getElementById('btn-analyze').textContent = '🔍 Tornar a Analitzar';
+          loadExpedients();
         });
       }
     }
@@ -525,8 +533,10 @@
         pollJob(d.job_id, (res) => {
           const outBox = document.getElementById('agent-outputs-box');
           outBox.classList.remove('hidden');
-          outBox.innerHTML = '<div class="font-bold text-emerald-400 mb-1">Entregables llestos (desats a Supabase):</div>' +
+          outBox.innerHTML = `<div class="font-bold text-emerald-400 mb-1">Entregables llestos (${res.lastGenerateAt || 'ara'}):</div>` +
             res.files.map(f => `<div><a href="/api/download?expedient=${expId}&stage=outputs&filename=${encodeURIComponent(f)}" class="text-sky-300 hover:underline">⬇️ ${f}</a></div>`).join('');
+          document.getElementById('btn-generate').textContent = '⚡ Tornar a Generar';
+          loadExpedients();
         });
       }
     }

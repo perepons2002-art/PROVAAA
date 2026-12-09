@@ -77,16 +77,18 @@ def _run_analyze_job(job_id: str, exp_id: str, exp_nom: str, fitxa: str):
             "alerts": alerts,
         }
         exps = llegir_expedients()
+        ts = time.strftime("%d/%m/%Y %H:%M")
         for e in exps:
             if str(e["id"]) == str(exp_id):
                 e["agentData"] = res_data
+                e["lastAnalyzeAt"] = ts
                 EXPEDIENTS_FILE.write_text(json.dumps(exps, indent=2, ensure_ascii=False), encoding="utf-8")
                 break
         JOBS[job_id].update({
             "status": "done",
             "progress": 100,
-            "step": "Anàlisi completada",
-            "result": res_data,
+            "step": f"Anàlisi completada ({ts})",
+            "result": {**res_data, "lastAnalyzeAt": ts},
         })
     except Exception as e:
         JOBS[job_id].update({"status": "error", "error": str(e)})
@@ -141,18 +143,20 @@ def _run_generate_job(job_id: str, exp_id: str, payload: dict):
         supabase_sync.upload_file(exp_id, "outputs", enac_name, enac_path.read_bytes())
 
         out_files = [csv_name, docx_name, enac_name]
+        ts = time.strftime("%d/%m/%Y %H:%M")
         exps = llegir_expedients()
         for e in exps:
             if str(e["id"]) == str(exp_id):
                 e["agentData"] = {"titular": nom, "fitxa": fitxa, "pi": pi, "pf": pf, "hores": hores, "alerts": []}
                 e["agentOutputs"] = out_files
+                e["lastGenerateAt"] = ts
                 EXPEDIENTS_FILE.write_text(json.dumps(exps, indent=2, ensure_ascii=False), encoding="utf-8")
                 break
         JOBS[job_id].update({
             "status": "done",
             "progress": 100,
-            "step": "Entregables generats i desats a Supabase",
-            "result": {"files": out_files},
+            "step": f"Entregables generats ({ts})",
+            "result": {"files": out_files, "lastGenerateAt": ts},
         })
     except Exception as e:
         JOBS[job_id].update({"status": "error", "error": str(e)})
