@@ -110,19 +110,41 @@ def _run_generate_job(job_id: str, exp_id: str, payload: dict):
     try:
         nom = payload.get("titular", "Client").strip()
         fitxa = payload.get("fitxa", "TER030").strip()
-        pi = float(payload.get("pi", 20))
-        pf = float(payload.get("pf", 10))
-        hores = float(payload.get("hores", 5000))
-        estalvi = (pi - pf) * hores
         slug = "".join(c if c.isalnum() else "-" for c in nom.lower()).strip("-") or f"exp-{exp_id}"
 
-        JOBS[job_id].update({"step": "1/3 Calculant estalvi determinista (Python)...", "progress": 30})
+        if fitxa == "TER050":
+            sup = float(payload.get("superficie_m2", 2500))
+            pot_clima = float(payload.get("potencia_clima_kw", 180))
+            consum = float(payload.get("consum_base_kwh", 250000))
+            c_abans = payload.get("classe_abans", "C")
+            c_despres = payload.get("classe_despres", "B")
+            protocols = payload.get("protocols", "BACnet, Modbus")
+            estalvi = consum * 0.15
+            rite_nota = "OBLIGATORI RITE (>290 kW)" if pot_clima > 290 else "NO OBLIGATORI RITE (<=290 kW) — Elegible CAE"
+            detall_md = (
+                f"- Superfície climatitzada: {sup:,.0f} m²\n"
+                f"- Potència tèrmica clima: {pot_clima:.1f} kW ({rite_nota})\n"
+                f"- Classe ISO 52120-1: {c_abans} -> {c_despres}\n"
+                f"- Protocols: {protocols}\n"
+                f"- Estalvi estimat (15%): {estalvi:,.2f} kWh/any ({estalvi/1000:,.2f} MWh/any)\n"
+            )
+        else:
+            pi = float(payload.get("pi", 20))
+            pf = float(payload.get("pf", 10))
+            hores = float(payload.get("hores", 5000))
+            estalvi = (pi - pf) * hores
+            detall_md = (
+                f"- Potència inicial: {pi:.2f} kW\n- Potència final: {pf:.2f} kW\n"
+                f"- Hores anuals: {hores:.0f} h/any\n- Estalvi certificat: {estalvi:,.2f} kWh/any ({estalvi/1000:,.2f} MWh/any)\n"
+            )
+
+        JOBS[job_id].update({"step": "1/3 Calculant estalvi determinista (Excel)...", "progress": 30})
         out_dir = OUTPUTS_DIR / f"exp_{exp_id}"
         out_dir.mkdir(parents=True, exist_ok=True)
         csv_name = f"{slug}-{fitxa}-calcul.csv"
         csv_path = out_dir / csv_name
         csv_path.write_text(
-            f"CONCEPTE;VALOR;UNITATS\nPotència inicial;{pi:.2f};kW\nPotència final;{pf:.2f};kW\nHores;{hores:.0f};h/any\nEstalvi anual;{estalvi:.2f};kWh/any\nEstalvi anual;{estalvi/1000:.2f};MWh/any\n",
+            f"CONCEPTE;VALOR;UNITATS\nFitxa;{fitxa};-\nEstalvi anual;{estalvi:.2f};kWh/any\nEstalvi anual;{estalvi/1000:.2f};MWh/any\n",
             encoding="utf-8",
         )
         supabase_sync.upload_file(exp_id, "outputs", csv_name, csv_path.read_bytes())
@@ -134,9 +156,7 @@ def _run_generate_job(job_id: str, exp_id: str, payload: dict):
         md_path.write_text(
             f"# MEMÒRIA TÈCNICA JUSTIFICATIVA — {nom.upper()} ({fitxa})\n\n"
             f"## 1. INTRODUCCIÓ\nJustificació tècnica de l'actuació sota la fitxa {fitxa} del MITECO.\n\n"
-            f"## 2. SITUACIÓ INICIAL VS. FINAL\n"
-            f"- Potència inicial: {pi:.2f} kW\n- Potència final: {pf:.2f} kW\n"
-            f"- Hores anuals: {hores:.0f} h/any\n- Estalvi certificat: {estalvi:,.2f} kWh/any ({estalvi/1000:,.2f} MWh/any)\n\n"
+            f"## 2. SITUACIÓ INICIAL VS. FINAL\n{detall_md}\n"
             f"## 3. CONCLUSIONS\nActuació elegible sota RD 36/2023 i sense ajuts incompatibles del FNEE.\n",
             encoding="utf-8",
         )
@@ -159,7 +179,7 @@ def _run_generate_job(job_id: str, exp_id: str, payload: dict):
         exps = llegir_expedients()
         for e in exps:
             if str(e["id"]) == str(exp_id):
-                e["agentData"] = {"titular": nom, "fitxa": fitxa, "pi": pi, "pf": pf, "hores": hores, "alerts": []}
+                e["agentData"] = {**payload, "alerts": []}
                 e["agentOutputs"] = out_files
                 e["lastGenerateAt"] = ts
                 EXPEDIENTS_FILE.write_text(json.dumps(exps, indent=2, ensure_ascii=False), encoding="utf-8")
