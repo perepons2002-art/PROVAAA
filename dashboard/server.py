@@ -245,6 +245,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._send_json({"expedients": llegir_expedients()})
             return
 
+        if parsed.path == "/api/fitxes":
+            fitxes_dir = ROOT / "fitxes_miteco"
+            fitxes = {}
+            if fitxes_dir.exists():
+                for fp in sorted(fitxes_dir.glob("*.json")):
+                    d = json.loads(fp.read_text(encoding="utf-8"))
+                    fitxes[d["codi"]] = d
+            self._send_json({"fitxes": fitxes})
+            return
+
         if parsed.path == "/api/tasques":
             self._send_json({"tasques": llegir_tasques()})
             return

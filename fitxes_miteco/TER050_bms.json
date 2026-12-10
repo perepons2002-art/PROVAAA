@@ -1,0 +1,28 @@
+{
+  "codi": "TER050",
+  "nom": "Sistema d'automatització i control BACS/BMS (ISO 52120-1)",
+  "sector": "Terciari",
+  "plantilla_word": "plantilla_TER050.docx",
+  "plantilla_excel": "plantilla_TER050.xlsx",
+  "variables": [
+    {"id": "superficie_m2", "label": "Superfície climatitzada (m²)", "type": "number", "default": 2500},
+    {"id": "potencia_clima_kw", "label": "Potència tèrmica clima (kW)", "type": "number", "default": 180},
+    {"id": "consum_base_kwh", "label": "Consum base anual (kWh/any)", "type": "number", "default": 250000},
+    {"id": "classe_abans", "label": "Classe ISO 52120-1 Abans", "type": "text", "default": "C"},
+    {"id": "classe_despres", "label": "Classe ISO 52120-1 Després", "type": "text", "default": "B"},
+    {"id": "protocols", "label": "Protocols (BACnet/KNX/Modbus/DALI-2)", "type": "text", "default": "BACnet, Modbus"}
+  ],
+  "formula": "consum_base_kwh * 0.15",
+  "normativa": [
+    "Data d'actuació posterior al 26/01/2023 (RD 36/2023)",
+    "Comprovació llindar RITE (> 290 kW obligatori) vs. EPBD (< 70 kW)",
+    "Absència d'ajuts incompatibles del FNEE",
+    "Classificació segons UNE-EN ISO 52120-1 (millora de classe D/C a B/A)"
+  ],
+  "checklist_enac": [
+    "Llista de punts I/O i arquitectura BMS",
+    "Taula justificativa punt per punt ISO 52120-1",
+    "Logs CSV/Excel BMS i captures SCADA datades",
+    "Factura definitiva + Declaració responsable classe BACS"
+  ]
+}

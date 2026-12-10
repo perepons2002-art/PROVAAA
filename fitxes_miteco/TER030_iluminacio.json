@@ -1,0 +1,24 @@
+{
+  "codi": "TER030",
+  "nom": "Substitució d'il·luminació interior a LED",
+  "sector": "Terciari",
+  "plantilla_word": "plantilla_TER030.docx",
+  "plantilla_excel": "plantilla_TER030.xlsx",
+  "variables": [
+    {"id": "pi", "label": "Potència inicial (kW)", "type": "number", "default": 20},
+    {"id": "pf", "label": "Potència final LED (kW)", "type": "number", "default": 10},
+    {"id": "hores", "label": "Hores anuals (h/any)", "type": "number", "default": 5000}
+  ],
+  "formula": "(pi - pf) * hores",
+  "normativa": [
+    "Data d'actuació posterior al 26/01/2023 (RD 36/2023)",
+    "Absència d'ajuts incompatibles del FNEE",
+    "Compliment REBT (RD 842/2002) i CTE DB-HE3"
+  ],
+  "checklist_enac": [
+    "Fotos GPS abans de l'actuació",
+    "Foto placa / model antic",
+    "Factura definitiva + Datasheet LED",
+    "Certificat RAEE + Fotos GPS després"
+  ]
+}
